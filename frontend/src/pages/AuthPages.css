@@ -1,0 +1,268 @@
+
+.auth-page {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #fff8f1, #ffffff 48%, #edf2f8);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 35px 20px;
+  position: relative;
+}
+
+.auth-brand {
+  font-size: 29px;
+  font-weight: 800;
+  color: #102746;
+  text-decoration: none;
+  margin-bottom: 28px;
+}
+
+.auth-brand i {
+  color: #ff7900;
+  margin-right: 10px;
+}
+
+.auth-brand span {
+  color: #ff7900;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 510px;
+  background: #fff;
+  border-radius: 22px;
+  padding: 42px;
+  box-shadow: 0 18px 55px rgba(16, 39, 70, 0.10);
+  border: 1px solid #edf0f4;
+}
+
+.register-page .auth-card {
+  max-width: 560px;
+}
+
+.auth-heading {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.auth-heading h2 {
+  color: #102746;
+  font-size: 29px;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+
+.auth-heading p {
+  color: #748197;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.auth-input {
+  height: 57px;
+  display: flex;
+  align-items: center;
+  border: 1px solid #d8dee8;
+  border-radius: 11px;
+  padding: 0 16px;
+  margin-bottom: 17px;
+  transition: 0.2s;
+  background: #fff;
+}
+
+.auth-input:focus-within {
+  border-color: #ff7900;
+  box-shadow: 0 0 0 3px rgba(255, 121, 0, 0.10);
+}
+
+.auth-input > i {
+  font-size: 19px;
+  color: #102746;
+  margin-right: 13px;
+}
+
+.auth-input input {
+  width: 100%;
+  height: 100%;
+  border: none;
+  outline: none;
+  color: #102746;
+  font-size: 14px;
+  background: transparent;
+}
+
+.auth-input input::placeholder {
+  color: #8994a5;
+}
+
+.password-toggle {
+  border: none;
+  background: transparent;
+  color: #53647a;
+  font-size: 18px;
+}
+
+.auth-options {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0 25px;
+  font-size: 13px;
+}
+
+.auth-options label,
+.terms-check {
+  color: #53647a;
+}
+
+.auth-options input,
+.terms-check input {
+  accent-color: #ff7900;
+  margin-right: 7px;
+}
+
+.auth-options a,
+.auth-bottom a,
+.terms-check a {
+  color: #f06d00;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.auth-options a:hover,
+.auth-bottom a:hover {
+  text-decoration: underline;
+}
+
+.auth-submit {
+  width: 100%;
+  min-height: 54px;
+  background: #ff7900;
+  border: none;
+  border-radius: 11px;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  transition: 0.2s;
+}
+
+.auth-submit:hover {
+  background: #e96800;
+  transform: translateY(-1px);
+}
+
+.auth-submit i {
+  margin-left: 10px;
+}
+
+.auth-bottom {
+  text-align: center;
+  margin-top: 27px;
+  color: #53647a;
+  font-size: 14px;
+}
+
+.auth-bottom a {
+  margin-left: 4px;
+}
+
+.role-selector {
+  display: flex;
+  border: 1px solid #d8dee8;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 22px;
+}
+
+.role-option {
+  flex: 1;
+  padding: 14px 8px;
+  background: white;
+  border: none;
+  color: #102746;
+  font-weight: 600;
+  font-size: 14px;
+  transition: 0.2s;
+}
+
+.role-option i {
+  margin-right: 6px;
+}
+
+.role-option.selected {
+  background: #ff7900;
+  color: white;
+}
+
+.terms-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  font-size: 13px;
+  margin: 8px 0 23px;
+}
+
+.terms-check input {
+  margin-top: 4px;
+}
+
+.auth-illustration {
+  width: 85px;
+  height: 85px;
+  border-radius: 50%;
+  background: #fff0e5;
+  color: #ff7900;
+  font-size: 37px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 25px;
+}
+
+.auth-success {
+  text-align: center;
+  padding: 20px 10px;
+  color: #53647a;
+}
+
+.auth-success > i {
+  color: #198754;
+  font-size: 42px;
+}
+
+.auth-success h5 {
+  color: #102746;
+  font-weight: 700;
+  margin-top: 12px;
+}
+
+.auth-copyright {
+  color: #8994a5;
+  font-size: 12px;
+  margin-top: 25px;
+  text-align: center;
+}
+
+@media (max-width: 576px) {
+  .auth-page {
+    padding: 25px 14px;
+  }
+
+  .auth-card {
+    padding: 28px 21px;
+  }
+
+  .auth-heading h2 {
+    font-size: 24px;
+  }
+
+  .auth-brand {
+    font-size: 25px;
+  }
+
+  .role-option {
+    font-size: 12px;
+  }
+}
