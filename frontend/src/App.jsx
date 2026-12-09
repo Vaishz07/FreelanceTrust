@@ -1,13 +1,13 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
-
-import Home from './pages/Home.jsx'
+import ClientDashboard from "./pages/ClientDashboard.jsx";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import Home from "./pages/Home.jsx";
 
 import {
   Login,
   Register,
   ForgotPassword,
   ResetPassword
-} from './pages/AuthPages.jsx'
+} from "./pages/AuthPages.jsx";
 
 function App() {
   return (
@@ -18,9 +18,10 @@ function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/client-dashboard" element={<ClientDashboard />} />
       </Routes>
     </BrowserRouter>
-  )
+  );
 }
 
-export default App
+export default App;
