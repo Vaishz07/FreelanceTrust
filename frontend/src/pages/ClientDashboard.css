@@ -1,0 +1,102 @@
+  .client-sidebar {
+    width: 200px;
+    min-width: 200px;
+    padding: 18px 10px;
+  }
+
+  .sidebar-brand h2 {
+    font-size: 19px;
+  }
+
+  .client-topbar {
+    padding: 0 15px;
+  }
+
+  .dashboard-content {
+    padding: 22px 15px;
+  }
+
+  .dashboard-search {
+    width: 65%;
+  }
+
+  .welcome-section h1 {
+    font-size: 22px;
+  }
+
+  .approval-content {
+    align-items: flex-start;
+  }
+
+
+@media (max-width: 560px) {
+  .client-dashboard {
+    flex-direction: column;
+  }
+
+  .client-sidebar {
+    width: 100%;
+    min-width: 100%;
+    min-height: auto;
+  }
+
+  .sidebar-user {
+    margin-bottom: 12px;
+  }
+
+  .sidebar-menu {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .sidebar-menu a {
+    font-size: 11px;
+    padding: 10px 8px;
+  }
+
+  .sidebar-logout {
+    margin-top: 10px;
+  }
+
+  .client-topbar {
+    height: auto;
+    min-height: 65px;
+    gap: 10px;
+  }
+
+  .dashboard-search {
+    width: 100%;
+  }
+
+  .topbar-actions {
+    gap: 6px;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stat-card {
+    padding: 17px;
+  }
+
+  .dashboard-panel {
+    padding: 16px;
+  }
+
+  .approval-content {
+    flex-direction: column;
+  }
+
+  .preview-box {
+    width: 100%;
+  }
+
+  .approval-buttons {
+    width: 100%;
+  }
+
+  .welcome-section h1 {
+    font-size: 20px;
+  }
+}
