@@ -1,4 +1,6 @@
+import { useEffect, useState } from "react";
 import "./ClientDashboard.css";
+import API_URL from "../api";
 
 const projects = [
   {
@@ -71,6 +73,54 @@ const activities = [
 ];
 
 function ClientDashboard() {
+    const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const fetchProfile = async () => {
+      try {
+        const token = sessionStorage.getItem("token");
+
+        if (!token) {
+          window.location.href = "/login";
+          return;
+        }
+
+        const response = await fetch(`${API_URL}/auth/me`, {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.message || "Unable to fetch profile");
+        }
+
+        setUser(data.user);
+        sessionStorage.setItem("user", JSON.stringify(data.user));
+
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProfile();
+  }, []);
+
+    if (loading) {
+    return <div className="client-dashboard">Loading your dashboard...</div>;
+  }
+
+  if (error) {
+    return <div className="client-dashboard">Error: {error}</div>;
+  }
+
   return (
     <div className="client-dashboard">
 
@@ -83,10 +133,12 @@ function ClientDashboard() {
         </div>
 
         <div className="sidebar-user">
-          <div className="user-avatar">C</div>
+          <div className="user-avatar">
+               {user?.fullName?.charAt(0).toUpperCase() || "C"}
+            </div>
           <div>
-            <h4>Client Account</h4>
-            <p>Welcome Back!</p>
+            <h4>{user?.fullName || "Client Account"}</h4>
+              <p>{user?.email || "Loading profile..."}</p>
           </div>
         </div>
 
@@ -106,8 +158,17 @@ function ClientDashboard() {
         </nav>
 
         <div className="sidebar-logout">
-          <a href="#logout">↪ Logout</a>
-        </div>
+  <button
+    type="button"
+    onClick={() => {
+      sessionStorage.removeItem("token");
+      sessionStorage.removeItem("user");
+      window.location.href = "/login";
+    }}
+  >
+    ↪ Logout
+  </button>
+</div>
 
       </aside>
 
@@ -128,7 +189,9 @@ function ClientDashboard() {
           <div className="topbar-actions">
             <button>✉</button>
             <button>♧</button>
-            <div className="topbar-avatar">C</div>
+            <div className="topbar-avatar">
+               {user?.fullName?.charAt(0).toUpperCase() || "C"}
+              </div>
           </div>
 
         </header>
@@ -138,7 +201,9 @@ function ClientDashboard() {
           {/* WELCOME */}
           <section className="welcome-section">
             <div>
-              <h1>Welcome Back, Client! 👋</h1>
+              <h1>
+                  Welcome Back, {user?.fullName || "Client"}! 👋
+                  </h1>
               <p>
                 Manage your project rooms, track milestones and approve
                 deliverables securely.

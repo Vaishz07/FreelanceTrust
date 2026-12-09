@@ -5,28 +5,30 @@ require("dotenv").config();
 
 const connectDB = require("./config/db");
 
+const authRoutes = require("./routes/authRoutes");
+
 const app = express();
 
-// Middleware
 app.use(cors());
 app.use(express.json());
 
-// Test API
 app.get("/", (req, res) => {
-    res.json({
-        message: "Welcome to FreelanceTrust Backend API"
-    });
+  res.json({
+    message: "Welcome to FreelanceTrust Backend API"
+  });
 });
 
-// Start server after database connection
+// Authentication routes
+app.use("/api/auth", authRoutes);
+
 const startServer = async () => {
-    await connectDB();
+  await connectDB();
 
-    const PORT = process.env.PORT || 5000;
+  const PORT = process.env.PORT || 5000;
 
-    app.listen(PORT, () => {
-        console.log(`Server running on port ${PORT}`);
-    });
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+  });
 };
 
 startServer();

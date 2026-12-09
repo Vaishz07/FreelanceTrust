@@ -2,6 +2,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import './AuthPages.css'
+import { useNavigate } from "react-router-dom";
+import API_URL from "../api";
 
 function AuthLayout({ children, title, subtitle, variant = 'default' }) {
   return (
@@ -22,12 +24,54 @@ function AuthLayout({ children, title, subtitle, variant = 'default' }) {
   )
 }
 
-export function Login() {
-  const [showPassword, setShowPassword] = useState(false)
 
-  function handleSubmit(e) {
-    e.preventDefault()
-    alert('Login interface ready. Backend authentication will be connected next.')
+export function Login() {
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const navigate = useNavigate();
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+
+    const form = e.currentTarget;
+
+    try {
+      const response = await fetch(`${API_URL}/auth/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          email: form.email.value,
+          password: form.password.value
+        })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Login failed");
+      }
+
+      // Store login session for this browser tab
+      sessionStorage.setItem("token", data.token);
+      sessionStorage.setItem("user", JSON.stringify(data.user));
+
+      if (data.user.role === "client") {
+        navigate("/client-dashboard");
+      } else if (data.user.role === "freelancer") {
+        navigate("/freelancer-dashboard");
+      }
+
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -40,13 +84,19 @@ export function Login() {
       <form onSubmit={handleSubmit}>
         <div className="auth-input">
           <i className="bi bi-envelope"></i>
-          <input type="email" placeholder="Enter your email" required />
+          <input
+            name="email"
+            type="email"
+            placeholder="Enter your email"
+            required
+          />
         </div>
 
         <div className="auth-input">
           <i className="bi bi-lock"></i>
           <input
-            type={showPassword ? 'text' : 'password'}
+            name="password"
+            type={showPassword ? "text" : "password"}
             placeholder="Enter your password"
             required
           />
@@ -54,11 +104,12 @@ export function Login() {
             type="button"
             className="password-toggle"
             onClick={() => setShowPassword(!showPassword)}
-            aria-label="Toggle password visibility"
           >
-            <i className={`bi ${showPassword ? 'bi-eye-slash' : 'bi-eye'}`}></i>
+            <i className={`bi ${showPassword ? "bi-eye-slash" : "bi-eye"}`}></i>
           </button>
         </div>
+
+        {error && <p className="auth-error">{error}</p>}
 
         <div className="auth-options">
           <label>
@@ -68,8 +119,9 @@ export function Login() {
           <Link to="/forgot-password">Forgot Password?</Link>
         </div>
 
-        <button className="auth-submit" type="submit">
-          Login <i className="bi bi-arrow-right"></i>
+        <button className="auth-submit" type="submit" disabled={loading}>
+          {loading ? "Logging in..." : "Login"}
+          <i className="bi bi-arrow-right"></i>
         </button>
       </form>
 
@@ -77,26 +129,57 @@ export function Login() {
         Don't have an account? <Link to="/register">Register Now</Link>
       </div>
     </AuthLayout>
-  )
+  );
 }
 
+
+
 export function Register() {
-  const [role, setRole] = useState('client')
-  const [showPassword, setShowPassword] = useState(false)
+  const [role, setRole] = useState("client");
+  const [showPassword, setShowPassword] = useState(false);
 
-  function handleSubmit(e) {
-    e.preventDefault()
+  async function handleSubmit(e) {
+    e.preventDefault();
 
-    const form = e.currentTarget
-    const password = form.password.value
-    const confirmPassword = form.confirmPassword.value
+    const form = e.currentTarget;
+    const password = form.password.value;
+    const confirmPassword = form.confirmPassword.value;
 
     if (password !== confirmPassword) {
-      alert('Passwords do not match.')
-      return
+      alert("Passwords do not match.");
+      return;
     }
 
-    alert(`Registration interface ready for ${role}. Backend will be connected next.`)
+    try {
+      const response = await fetch(
+        `${API_URL}/auth/register`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            fullName: form.fullName.value,
+            email: form.email.value,
+            password: password,
+            role: role
+          })
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Registration failed");
+      }
+
+      alert("Account created successfully! Please login.");
+
+      window.location.href = "/login";
+
+    } catch (error) {
+      alert(error.message);
+    }
   }
 
   return (
@@ -110,16 +193,16 @@ export function Register() {
         <div className="role-selector">
           <button
             type="button"
-            className={role === 'client' ? 'role-option selected' : 'role-option'}
-            onClick={() => setRole('client')}
+            className={role === "client" ? "role-option selected" : "role-option"}
+            onClick={() => setRole("client")}
           >
             <i className="bi bi-person"></i> I'm a Client
           </button>
 
           <button
             type="button"
-            className={role === 'freelancer' ? 'role-option selected' : 'role-option'}
-            onClick={() => setRole('freelancer')}
+            className={role === "freelancer" ? "role-option selected" : "role-option"}
+            onClick={() => setRole("freelancer")}
           >
             <i className="bi bi-briefcase"></i> I'm a Freelancer
           </button>
@@ -127,30 +210,41 @@ export function Register() {
 
         <div className="auth-input">
           <i className="bi bi-person"></i>
-          <input name="fullName" type="text" placeholder="Full Name" required />
+          <input
+            name="fullName"
+            type="text"
+            placeholder="Full Name"
+            required
+          />
         </div>
 
         <div className="auth-input">
           <i className="bi bi-envelope"></i>
-          <input name="email" type="email" placeholder="Email Address" required />
+          <input
+            name="email"
+            type="email"
+            placeholder="Email Address"
+            required
+          />
         </div>
 
         <div className="auth-input">
           <i className="bi bi-lock"></i>
           <input
             name="password"
-            type={showPassword ? 'text' : 'password'}
+            type={showPassword ? "text" : "password"}
             placeholder="Password"
             minLength="8"
             required
           />
+
           <button
             type="button"
             className="password-toggle"
             onClick={() => setShowPassword(!showPassword)}
             aria-label="Toggle password visibility"
           >
-            <i className={`bi ${showPassword ? 'bi-eye-slash' : 'bi-eye'}`}></i>
+            <i className={`bi ${showPassword ? "bi-eye-slash" : "bi-eye"}`}></i>
           </button>
         </div>
 
@@ -158,7 +252,7 @@ export function Register() {
           <i className="bi bi-lock"></i>
           <input
             name="confirmPassword"
-            type={showPassword ? 'text' : 'password'}
+            type={showPassword ? "text" : "password"}
             placeholder="Confirm Password"
             minLength="8"
             required
@@ -168,7 +262,7 @@ export function Register() {
         <label className="terms-check">
           <input type="checkbox" required />
           <span>
-            I agree to the <Link to="/terms">Terms of Service</Link> and{' '}
+            I agree to the <Link to="/terms">Terms of Service</Link> and{" "}
             <Link to="/privacy">Privacy Policy</Link>
           </span>
         </label>
@@ -182,8 +276,9 @@ export function Register() {
         Already have an account? <Link to="/login">Login</Link>
       </div>
     </AuthLayout>
-  )
+  );
 }
+
 
 export function ForgotPassword() {
   const [submitted, setSubmitted] = useState(false)
