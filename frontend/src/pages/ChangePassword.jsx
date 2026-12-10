@@ -13,32 +13,77 @@ function ChangePassword({ onCancel }) {
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState("");
 
-  const handleSubmit = (event) => {
-    event.preventDefault();
-    setMessage("");
-    setMessageType("");
+  
+const handleSubmit = async (e) => {
+  e.preventDefault();
 
-    if (!currentPassword || !newPassword || !confirmPassword) {
-      setMessage("Please fill in all password fields.");
+  setMessage("");
+  setMessageType("");
+
+  // Frontend validation
+  if (!currentPassword || !newPassword || !confirmPassword) {
+    setMessage("Please fill in all password fields.");
+    setMessageType("error");
+    return;
+  }
+
+  if (newPassword.length < 8) {
+    setMessage("New password must contain at least 8 characters.");
+    setMessageType("error");
+    return;
+  }
+
+  if (newPassword !== confirmPassword) {
+    setMessage("New passwords do not match.");
+    setMessageType("error");
+    return;
+  }
+
+  try {
+    const token = sessionStorage.getItem("token");
+
+    if (!token) {
+      setMessage("Your session has expired. Please log in again.");
       setMessageType("error");
       return;
     }
 
-    if (newPassword.length < 8) {
-      setMessage("Your new password must contain at least 8 characters.");
-      setMessageType("error");
-      return;
+    const response = await fetch(
+      "http://localhost:5000/api/auth/change-password",
+      {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          currentPassword,
+          newPassword,
+          confirmNewPassword: confirmPassword,
+        }),
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Unable to change password.");
     }
 
-    if (newPassword !== confirmPassword) {
-      setMessage("New password and confirmation do not match.");
-      setMessageType("error");
-      return;
-    }
-
-    setMessage("Frontend is ready. Backend connection is the next step.");
+    setMessage(data.message || "Password changed successfully!");
     setMessageType("success");
-  };
+
+    // Clear fields after successful password change
+    setCurrentPassword("");
+    setNewPassword("");
+    setConfirmPassword("");
+
+  } catch (error) {
+    setMessage(error.message || "Something went wrong.");
+    setMessageType("error");
+  }
+};
+
 
   return (
     <div className="change-password-page">
