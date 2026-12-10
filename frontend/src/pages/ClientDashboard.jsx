@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import EditProfile from "./EditProfile";
 import "./ClientDashboard.css";
 import API_URL from "../api";
 
@@ -76,6 +77,7 @@ function ClientDashboard() {
     const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [showEditProfile, setShowEditProfile] = useState(false);
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -121,6 +123,8 @@ function ClientDashboard() {
     return <div className="client-dashboard">Error: {error}</div>;
   }
 
+  
+
   return (
     <div className="client-dashboard">
 
@@ -143,7 +147,13 @@ function ClientDashboard() {
         </div>
 
         <nav className="sidebar-menu">
-          <a href="#dashboard" className="active">⌂ Dashboard</a>
+          <a
+  href="#dashboard"
+  className={!showEditProfile ? "active" : ""}
+  onClick={() => setShowEditProfile(false)}
+>
+  ⌂ Dashboard
+</a>
           <a href="#projects">▣ Project Rooms</a>
           <a href="#create-project">＋ Create Project Room</a>
           <a href="#milestones">◈ Milestones & Payments</a>
@@ -153,7 +163,15 @@ function ClientDashboard() {
           <a href="#transactions">◷ Transaction History</a>
           <a href="#messages">✉ Messages</a>
           <a href="#notifications">♧ Notifications</a>
-          <a href="#profile">♙ Profile</a>
+          <a
+  href="#profile"
+  onClick={(event) => {
+    event.preventDefault();
+    setShowEditProfile(true);
+  }}
+>
+  ♙ Profile
+</a>
           <a href="#settings">⚙ Settings</a>
         </nav>
 
@@ -197,6 +215,24 @@ function ClientDashboard() {
         </header>
 
         <div className="dashboard-content" id="dashboard">
+
+            {showEditProfile ? (
+  <EditProfile
+    fullName={user?.fullName || ""}
+    email={user?.email || ""}
+    onSave={(updatedProfile) => {
+      const updatedUser = {
+        ...user,
+        ...updatedProfile,
+      };
+
+      setUser(updatedUser);
+      sessionStorage.setItem("user", JSON.stringify(updatedUser));
+    }}
+    onCancel={() => setShowEditProfile(false)}
+  />
+) : (
+  <>
 
           {/* WELCOME */}
           <section className="welcome-section">
@@ -442,9 +478,12 @@ function ClientDashboard() {
 
           </section>
 
+        </>
+                )}
+
         </div>
 
-      </main>
+      </main>   
 
     </div>
   );
