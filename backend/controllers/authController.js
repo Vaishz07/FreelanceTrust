@@ -14,6 +14,15 @@ exports.register = async (req, res) => {
       });
     }
 
+    // Validate email format
+const emailRegex = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$/;
+
+if (!emailRegex.test(email.trim())) {
+  return res.status(400).json({
+    message: "Please enter a valid email address"
+  });
+}
+
     if (!["client", "freelancer"].includes(role)) {
       return res.status(400).json({
         message: "Invalid account role"
@@ -215,7 +224,8 @@ exports.updateMe = async (req, res) => {
 };
 
 
- // CHANGE PASSWORD
+ 
+// CHANGE PASSWORD
 exports.changePassword = async (req, res) => {
   try {
     const requestBody = req.body || {};
@@ -226,7 +236,6 @@ exports.changePassword = async (req, res) => {
       "confirmNewPassword"
     ];
 
-    // Reject unexpected fields
     const invalidFields = Object.keys(requestBody).filter(
       (field) => !allowedFields.includes(field)
     );
@@ -243,28 +252,24 @@ exports.changePassword = async (req, res) => {
       confirmNewPassword
     } = requestBody;
 
-    // Check required fields
     if (!currentPassword || !newPassword || !confirmNewPassword) {
       return res.status(400).json({
         message: "All password fields are required"
       });
     }
 
-    // Check new password length
     if (newPassword.length < 8) {
       return res.status(400).json({
         message: "New password must contain at least 8 characters"
       });
     }
 
-    // Confirm new password
     if (newPassword !== confirmNewPassword) {
       return res.status(400).json({
         message: "New passwords do not match"
       });
     }
 
-    // Find logged-in user
     const user = await User.findById(req.user.id);
 
     if (!user) {
@@ -285,7 +290,7 @@ exports.changePassword = async (req, res) => {
       });
     }
 
-    // Prevent using the same password again
+    // Prevent reuse of the current password
     const samePassword = await bcrypt.compare(
       newPassword,
       user.password
@@ -297,7 +302,26 @@ exports.changePassword = async (req, res) => {
       });
     }
 
-    // Hash and save new password
+    // Prevent reuse of any previously used password
+    const passwordHistory = user.passwordHistory || [];
+
+    for (const oldHash of passwordHistory) {
+      const wasUsedBefore = await bcrypt.compare(
+        newPassword,
+        oldHash
+      );
+
+      if (wasUsedBefore) {
+        return res.status(400).json({
+          message: "You cannot reuse a previously used password"
+        });
+      }
+    }
+
+    // Save the current password hash into history
+    user.passwordHistory.push(user.password);
+
+    // Hash and save the new password
     const hashedPassword = await bcrypt.hash(newPassword, 12);
 
     user.password = hashedPassword;
