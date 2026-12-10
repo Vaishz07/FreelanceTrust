@@ -9,18 +9,30 @@ const userSchema = new mongoose.Schema(
       trim: true
     },
 
-    email: {
-      type: String,
-      required: true,
-      unique: true,
-      lowercase: true,
-      trim: true
-    },
+    
+email: {
+  type: String,
+  required: true,
+  unique: true,
+  lowercase: true,
+  trim: true,
+  match: [
+    /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$/,
+    "Please enter a valid email address"
+  ]
+},
+
 
     password: {
       type: String,
       required: true,
       minlength: 8
+    },
+
+    // Stores hashes of previously used passwords
+    passwordHistory: {
+      type: [String],
+      default: []
     },
 
     role: {
