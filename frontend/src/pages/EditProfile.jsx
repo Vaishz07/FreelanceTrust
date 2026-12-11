@@ -31,7 +31,7 @@ function EditProfile({ fullName, email, onSave, onCancel }) {
       setLoading(true);
       setMessage("");
 
-      const response = await fetch(`${API_URL}/api/auth/me`, {
+      const response = await fetch(`${API_URL}/auth/me`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",

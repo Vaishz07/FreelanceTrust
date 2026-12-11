@@ -217,24 +217,27 @@ function ClientDashboard() {
 
         <div className="dashboard-content" id="dashboard">
 
-            {showEditProfile ? (
-  <EditProfile
-    fullName={user?.fullName || ""}
-    email={user?.email || ""}
-    onSave={(updatedProfile) => {
-      const updatedUser = {
-        ...user,
-        ...updatedProfile,
-      };
+           {showEditProfile ? (
+  <>
+    <EditProfile
+      fullName={user?.fullName || ""}
+      email={user?.email || ""}
+      onSave={(updatedProfile) => {
+        const updatedUser = {
+          ...user,
+          ...updatedProfile,
+        };
 
-      setUser(updatedUser);
-      sessionStorage.setItem("user", JSON.stringify(updatedUser));
-    }}
-    onCancel={() => setShowEditProfile(false)}
-  />
+        setUser(updatedUser);
+        sessionStorage.setItem("user", JSON.stringify(updatedUser));
+      }}
+      onCancel={() => setShowEditProfile(false)}
+    />
+
+    <ChangePassword />
+  </>
 ) : (
   <>
-
           {/* WELCOME */}
           <section className="welcome-section">
             <div>
@@ -482,38 +485,7 @@ function ClientDashboard() {
         </>
                 )}
 
-                {/* PROFILE SETTINGS */}
-<section className="profile-settings-section" id="profile">
-
-  <div className="welcome-section">
-    <div>
-      <h1>Profile & Account Security</h1>
-      <p>Update your personal details and keep your account secure.</p>
-    </div>
-  </div>
-
-  {/* EDIT PROFILE */}
-  <div className="dashboard-panel">
-    <h2>Edit Profile</h2>
-
-    <EditProfile
-      fullName={user?.fullName || ""}
-      email={user?.email || ""}
-      onSave={(updatedUser) => {
-        setUser(updatedUser);
-        sessionStorage.setItem("user", JSON.stringify(updatedUser));
-      }}
-    />
-  </div>
-
-  {/* CHANGE PASSWORD */}
-  <div className="dashboard-panel">
-    <h2>Change Password</h2>
-
-    <ChangePassword />
-  </div>
-
-</section>
+    
 
         </div>
 
