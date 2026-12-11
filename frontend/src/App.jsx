@@ -1,6 +1,7 @@
 import ClientDashboard from "./pages/ClientDashboard.jsx";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Home from "./pages/Home.jsx";
+import FreelancerDashboard from "./pages/FreelancerDashboard";
 
 import {
   Login,
@@ -19,6 +20,7 @@ function App() {
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/client-dashboard" element={<ClientDashboard />} />
+        <Route path="/freelancer-dashboard" element={<FreelancerDashboard />} />
       </Routes>
     </BrowserRouter>
   );
