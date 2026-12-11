@@ -470,9 +470,34 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .freelancer-logout {
-    margin-top: 15px;
-  }
+  /* Logout button - matching Client Dashboard */
+
+.freelancer-logout {
+  display: block;
+  width: 100%;
+  margin-top: auto;
+  padding: 25px 13px 12px;
+  border: none;
+  border-top: 1px solid #405064;
+  border-radius: 0;
+  background: transparent;
+  color: #ff9a75;
+  text-align: left;
+  font-size: 13px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.freelancer-logout:hover {
+  background: #ff8b36;
+  color: white;
+  border-radius: 8px;
+}
+
+.freelancer-logout:focus-visible {
+  outline: 2px solid #ff8b36;
+  outline-offset: 3px;
+}
 
   .freelancer-stats {
     grid-template-columns: 1fr;
