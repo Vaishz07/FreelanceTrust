@@ -1,4 +1,12 @@
 
+/* ==============================
+   GLOBAL STYLES
+================================ */
+
+* {
+  box-sizing: border-box;
+}
+
 .freelancer-dashboard {
   display: flex;
   min-height: 100vh;
@@ -7,7 +15,10 @@
   color: #192d55;
 }
 
-/* SIDEBAR */
+/* ==============================
+   SIDEBAR
+================================ */
+
 .freelancer-sidebar {
   width: 265px;
   min-width: 265px;
@@ -16,6 +27,11 @@
   padding: 25px 18px;
   display: flex;
   flex-direction: column;
+  min-height: 100vh;
+}
+
+.freelancer-brand {
+  margin-bottom: 20px;
 }
 
 .freelancer-brand h2 {
@@ -29,6 +45,8 @@
   color: #c3cde0;
   margin-top: 6px;
 }
+
+/* USER PROFILE */
 
 .freelancer-user {
   display: flex;
@@ -66,41 +84,78 @@
   overflow-wrap: anywhere;
 }
 
+/* SIDEBAR NAVIGATION */
+
 .freelancer-nav {
   display: flex;
   flex-direction: column;
   gap: 7px;
 }
 
-.freelancer-nav button,
-.freelancer-logout {
-  border: none;
-  background: transparent;
-  color: #e1e7f0;
+.freelancer-nav button {
+  display: block;
+  width: 100%;
   padding: 12px 13px;
-  border-radius: 7px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #c5cede;
   text-align: left;
+  font-family: inherit;
   font-size: 13px;
   cursor: pointer;
-  transition: 0.2s;
+  transition: 0.2s ease;
 }
 
 .freelancer-nav button:hover,
 .freelancer-nav button.active {
-  background: #f47a13;
+  background: #ff8b36;
   color: white;
 }
 
+/* LOGOUT BUTTON */
+
 .freelancer-logout {
+  width: 100%;
   margin-top: auto;
-  color: #ffc5b9;
+  padding-top: 25px;
 }
 
-/* MAIN CONTENT */
+.freelancer-logout button {
+  display: block;
+  width: 85%;
+  margin: 0 auto;
+  padding: 14px 16px;
+  background: #293b6b;
+  color: #ffb0a5;
+  border: 1px solid #40517d;
+  border-radius: 11px;
+  text-align: left;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.freelancer-logout button:hover {
+  background: #f05f4b;
+  color: white;
+  border-color: #f05f4b;
+  box-shadow: 0 5px 14px rgba(240, 95, 75, 0.25);
+  transform: translateY(-2px);
+}
+
+/* ==============================
+   MAIN CONTENT
+================================ */
+
 .freelancer-main {
   flex: 1;
   min-width: 0;
 }
+
+/* TOPBAR */
 
 .freelancer-topbar {
   height: 75px;
@@ -151,6 +206,8 @@
   height: 35px;
 }
 
+/* DASHBOARD CONTENT */
+
 .freelancer-content {
   padding: 35px;
   max-width: 1500px;
@@ -173,7 +230,10 @@
   margin: 0;
 }
 
-/* STAT CARDS */
+/* ==============================
+   STAT CARDS
+================================ */
+
 .freelancer-stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -237,7 +297,10 @@
   margin: 0;
 }
 
-/* PANELS */
+/* ==============================
+   PANELS
+================================ */
+
 .freelancer-panel {
   background: white;
   border: 1px solid #e9edf3;
@@ -275,7 +338,10 @@
   cursor: pointer;
 }
 
-/* PROJECT TABLE */
+/* ==============================
+   PROJECT TABLE
+================================ */
+
 .freelancer-table-wrapper {
   width: 100%;
   overflow-x: auto;
@@ -355,7 +421,10 @@
   color: #23975a;
 }
 
-/* QUICK ACTIONS */
+/* ==============================
+   QUICK ACTIONS
+================================ */
+
 .freelancer-quick-actions {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -386,7 +455,10 @@
   margin-bottom: 8px;
 }
 
-/* RECENT ACTIVITY */
+/* ==============================
+   RECENT ACTIVITY
+================================ */
+
 .freelancer-activity-list {
   display: flex;
   flex-direction: column;
@@ -424,7 +496,10 @@
   margin: 0;
 }
 
-/* RESPONSIVE */
+/* ==============================
+   RESPONSIVE DESIGN
+================================ */
+
 @media (max-width: 1100px) {
   .freelancer-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -463,6 +538,7 @@
   .freelancer-sidebar {
     width: 100%;
     min-width: 0;
+    min-height: auto;
   }
 
   .freelancer-nav {
@@ -470,34 +546,10 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  /* Logout button - matching Client Dashboard */
-
-.freelancer-logout {
-  display: block;
-  width: 100%;
-  margin-top: auto;
-  padding: 25px 13px 12px;
-  border: none;
-  border-top: 1px solid #405064;
-  border-radius: 0;
-  background: transparent;
-  color: #ff9a75;
-  text-align: left;
-  font-size: 13px;
-  cursor: pointer;
-  transition: 0.2s ease;
-}
-
-.freelancer-logout:hover {
-  background: #ff8b36;
-  color: white;
-  border-radius: 8px;
-}
-
-.freelancer-logout:focus-visible {
-  outline: 2px solid #ff8b36;
-  outline-offset: 3px;
-}
+  .freelancer-logout {
+    margin-top: 15px;
+    padding-top: 15px;
+  }
 
   .freelancer-stats {
     grid-template-columns: 1fr;

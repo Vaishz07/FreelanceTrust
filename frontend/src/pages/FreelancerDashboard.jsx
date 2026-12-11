@@ -123,9 +123,11 @@ function FreelancerDashboard() {
           ))}
         </nav>
 
-        <button className="freelancer-logout" onClick={handleLogout}>
-          ↪ Logout
-        </button>
+       <div className="freelancer-logout">
+  <button type="button" onClick={handleLogout}>
+    ↪ Logout
+  </button>
+</div>
       </aside>
 
       {/* MAIN CONTENT */}
