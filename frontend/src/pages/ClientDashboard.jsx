@@ -1,47 +1,11 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import EditProfile from "./EditProfile";
 import "./ClientDashboard.css";
 import API_URL from "../api";
 import ChangePassword from "./ChangePassword";
+import CreateProjectRoom from "./CreateProjectRoom";
 
-const projects = [
-  {
-    id: "PR-1045",
-    name: "E-Commerce Website",
-    freelancer: "Karthik S.",
-    progress: 50,
-    amount: "₹80,000",
-    status: "Review Deliverable",
-    statusClass: "review",
-  },
-  {
-    id: "PR-1044",
-    name: "Brand Identity Package",
-    freelancer: "Meenakshi R.",
-    progress: 75,
-    amount: "₹40,000",
-    status: "Awaiting Submission",
-    statusClass: "waiting",
-  },
-  {
-    id: "PR-1043",
-    name: "Mobile App (MVP)",
-    freelancer: "Dinesh V.",
-    progress: 25,
-    amount: "₹1,20,000",
-    status: "View Milestones",
-    statusClass: "milestone",
-  },
-  {
-    id: "PR-1042",
-    name: "Product Promo Video",
-    freelancer: "Sowmiya K.",
-    progress: 100,
-    amount: "₹50,000",
-    status: "Completed",
-    statusClass: "completed",
-  },
-];
+
 
 const activities = [
   {
@@ -79,6 +43,42 @@ function ClientDashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [showEditProfile, setShowEditProfile] = useState(false);
+  const [showCreateProjectRoom, setShowCreateProjectRoom] = useState(false);
+  const [projects, setProjects] = useState([]);
+const [projectsLoading, setProjectsLoading] = useState(true);
+const [projectsError, setProjectsError] = useState("");
+
+const fetchProjects = useCallback(async () => {
+  setProjectsLoading(true);
+  setProjectsError("");
+
+  try {
+    const token = sessionStorage.getItem("token");
+
+    if (!token) {
+      throw new Error("Your session has expired. Please log in again.");
+    }
+
+    const response = await fetch(`${API_URL}/projects/my-projects`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Unable to fetch Project Rooms.");
+    }
+
+    setProjects(data.projects || []);
+  } catch (err) {
+    setProjectsError(err.message || "Something went wrong.");
+  } finally {
+    setProjectsLoading(false);
+  }
+}, []);
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -116,6 +116,10 @@ function ClientDashboard() {
     fetchProfile();
   }, []);
 
+  useEffect(() => {
+  fetchProjects();
+}, [fetchProjects]);
+
     if (loading) {
     return <div className="client-dashboard">Loading your dashboard...</div>;
   }
@@ -150,13 +154,27 @@ function ClientDashboard() {
         <nav className="sidebar-menu">
           <a
   href="#dashboard"
-  className={!showEditProfile ? "active" : ""}
-  onClick={() => setShowEditProfile(false)}
+  className={!showEditProfile && !showCreateProjectRoom ? "active" : ""}
+  onClick={(event) => {
+    event.preventDefault();
+    setShowEditProfile(false);
+    setShowCreateProjectRoom(false);
+  }}
 >
   ⌂ Dashboard
-</a>
+</a>  
           <a href="#projects">▣ Project Rooms</a>
-          <a href="#create-project">＋ Create Project Room</a>
+          <a
+  href="#create-project"
+  className={showCreateProjectRoom ? "active" : ""}
+  onClick={(event) => {
+    event.preventDefault();
+    setShowEditProfile(false);
+    setShowCreateProjectRoom(true);
+  }}
+>
+  ＋ Create Project Room
+</a>
           <a href="#milestones">◈ Milestones & Payments</a>
           <a href="#deliverables">▤ Deliverables</a>
           <a href="#invoices">▧ Invoices</a>
@@ -168,6 +186,7 @@ function ClientDashboard() {
   href="#profile"
   onClick={(event) => {
     event.preventDefault();
+    setShowCreateProjectRoom(false);
     setShowEditProfile(true);
   }}
 >
@@ -236,7 +255,13 @@ function ClientDashboard() {
 
     <ChangePassword />
   </>
+) : showCreateProjectRoom ? (
+  <CreateProjectRoom
+  onCancel={() => setShowCreateProjectRoom(false)}
+  onCreated={fetchProjects}
+/>
 ) : (
+  
   <>
           {/* WELCOME */}
           <section className="welcome-section">
@@ -257,8 +282,11 @@ function ClientDashboard() {
             <div className="stat-card purple-card">
               <div className="stat-icon">▣</div>
               <div>
-                <h2>6</h2>
-                <p>Active Project Rooms</p>
+                <h2>
+  {projects.filter((project) => project.status === "open").length}
+</h2>
+<p>Active Project Rooms</p>
+<small>Based on your actual Project Rooms</small>
                 <small>+2 from last month</small>
               </div>
             </div>
@@ -298,70 +326,195 @@ function ClientDashboard() {
             <div className="dashboard-left">
 
               {/* ACTIVE PROJECT ROOMS */}
-              <div className="dashboard-panel" id="projects">
+              
+<div className="dashboard-panel" id="projects">
+  <div className="panel-heading">
+    <h2>My Project Rooms</h2>
+    <button
+      type="button"
+      onClick={fetchProjects}
+      className="refresh-projects-button"
+      disabled={projectsLoading}
+    >
+      {projectsLoading ? "Refreshing..." : "↻ Refresh"}
+    </button>
+  </div>
 
-                <div className="panel-heading">
-                  <h2>Active Project Rooms</h2>
-                  <a href="#all-projects">View All →</a>
-                </div>
+  {projectsLoading ? (
+    <div className="projects-feedback">
+      Loading your Project Rooms...
+    </div>
+  ) : projectsError ? (
+    <div className="projects-feedback projects-error">
+      <p>{projectsError}</p>
+      <button type="button" onClick={fetchProjects}>
+        Try Again
+      </button>
+    </div>
+  ) : projects.length === 0 ? (
+    <div className="projects-feedback">
+      <h3>No Project Rooms yet</h3>
+      <p>Create your first Project Room to get started.</p>
+    </div>
+  ) : (
+    <div className="table-wrapper">
+      <table className="projects-table">
+        <thead>
+          <tr>
+            <th>Project Room</th>
+            <th>Freelancers</th>
+            <th>Capacity</th>
+            <th>Total Budget</th>
+            <th>Deadline</th>
+            <th>Status</th>
+            <th>Invitation Code</th>
+          </tr>
+        </thead>
 
-                <div className="table-wrapper">
-                  <table className="projects-table">
+        <tbody>
+          {projects.map((project) => (
+            <tr key={project._id}>
+              <td>
+                <strong>{project.title}</strong>
+                <small>{project._id}</small>
+              </td>
 
-                    <thead>
-                      <tr>
-                        <th>Project Room</th>
-                        <th>Freelancer</th>
-                        <th>Progress</th>
-                        <th>Locked Amount</th>
-                        <th>Next Action</th>
-                      </tr>
-                    </thead>
+              <td>
+                {project.members?.length > 0
+                  ? project.members
+                      .map(
+                        (member) =>
+                          member.freelancer?.fullName || "Freelancer"
+                      )
+                      .join(", ")
+                  : "No freelancers yet"}
+              </td>
 
-                    <tbody>
-                      {projects.map((project) => (
-                        <tr key={project.id}>
+              <td>
+                {project.members?.length || 0}/{project.maxFreelancers}
+              </td>
 
-                          <td>
-                            <strong>{project.name}</strong>
-                            <small>{project.id}</small>
-                          </td>
+              <td>
+                {new Intl.NumberFormat("en-IN", {
+                  style: "currency",
+                  currency: project.currency || "INR",
+                  maximumFractionDigits: 2,
+                }).format(project.budget || 0)}
+              </td>
 
-                          <td>{project.freelancer}</td>
+              <td>
+                {project.deadline
+                  ? new Date(project.deadline).toLocaleDateString("en-IN", {
+                      day: "2-digit",
+                      month: "short",
+                      year: "numeric",
+                    })
+                  : "Not specified"}
+              </td>
 
-                          <td>
-                            <div className="progress-info">
-                              {project.progress}%
-                            </div>
+              <td>
+                <span
+                  className={`project-status ${
+                    project.status === "open" ? "open" : "cancelled"
+                  }`}
+                >
+                  {project.status}
+                </span>
+              </td>
 
-                            <div className="progress-bar">
-                              <div
-                                className="progress-fill"
-                                style={{
-                                  width: `${project.progress}%`,
-                                }}
-                              />
-                            </div>
-                          </td>
+              <td>
+                <code className="project-invitation-code">
+                  {project.invitationCode || "—"}
+                </code>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )}
+</div>
 
-                          <td>{project.amount}</td>
 
-                          <td>
-                            <span
-                              className={`project-status ${project.statusClass}`}
-                            >
-                              {project.status}
-                            </span>
-                          </td>
+                
+{/* ACTIVE PROJECT ROOMS */}
+<div className="dashboard-panel">
+  <div className="panel-heading">
+    <h2>Active Project Rooms</h2>
+    <a href="#projects">View All →</a>
+  </div>
 
-                        </tr>
-                      ))}
-                    </tbody>
+  {projectsLoading ? (
+    <div className="projects-feedback">
+      Loading active projects...
+    </div>
+  ) : projectsError ? (
+    <div className="projects-feedback projects-error">
+      Unable to load active projects.
+    </div>
+  ) : projects.filter((project) => project.status === "open").length === 0 ? (
+    <div className="projects-feedback">
+      <p>No active Project Rooms available.</p>
+    </div>
+  ) : (
+    <div className="table-wrapper">
+      <table className="projects-table">
+        <thead>
+          <tr>
+            <th>Project Room</th>
+            <th>Freelancer</th>
+            <th>Capacity</th>
+            <th>Total Budget</th>
+            <th>Status</th>
+          </tr>
+        </thead>
 
-                  </table>
-                </div>
+        <tbody>
+          {projects
+            .filter((project) => project.status === "open")
+            .map((project) => (
+              <tr key={project._id}>
+                <td>
+                  <strong>{project.title}</strong>
+                  <small>{project._id}</small>
+                </td>
 
-              </div>
+                <td>
+                  {project.members?.length > 0
+                    ? project.members
+                        .map(
+                          (member) =>
+                            member.freelancer?.fullName || "Freelancer"
+                        )
+                        .join(", ")
+                    : "Awaiting freelancers"}
+                </td>
+
+                <td>
+                  {project.members?.length || 0}/{project.maxFreelancers}
+                </td>
+
+                <td>
+                  {new Intl.NumberFormat("en-IN", {
+                    style: "currency",
+                    currency: project.currency || "INR",
+                    maximumFractionDigits: 2,
+                  }).format(project.budget || 0)}
+                </td>
+
+                <td>
+                  <span className="project-status open">
+                    Open
+                  </span>
+                </td>
+              </tr>
+            ))}
+        </tbody>
+      </table>
+    </div>
+  )}
+</div>
+
 
               {/* APPROVAL REQUESTS */}
               <div className="dashboard-panel approval-panel" id="milestones">
@@ -412,12 +565,16 @@ function ClientDashboard() {
             {/* RIGHT COLUMN */}
             <div className="dashboard-right">
 
-              <a
-                href="#create-project"
-                className="create-project-button"
-              >
-                ＋ Create Project Room
-              </a>
+              <button
+  type="button"
+  className="create-project-button"
+  onClick={() => {
+    setShowEditProfile(false);
+    setShowCreateProjectRoom(true);
+  }}
+>
+  ＋ Create Project Room
+</button>
 
               {/* QUICK ACTIONS */}
               <div className="dashboard-panel quick-actions">
@@ -483,9 +640,7 @@ function ClientDashboard() {
           </section>
 
         </>
-                )}
-
-    
+      )}
 
         </div>
 

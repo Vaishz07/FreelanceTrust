@@ -695,6 +695,13 @@
   transform: translateY(-2px);
 }
 
+button.create-project-button {
+  width: 100%;
+  border: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+
 /* RECENT ACTIVITY */
 
 .activity-list {
@@ -905,5 +912,228 @@
 
   .quick-action-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+
+/* PROJECT ROOM API INTEGRATION */
+
+.refresh-projects-button {
+  border: 1px solid #e5eaf1;
+  background: #fff;
+  color: #f47a13;
+  padding: 8px 13px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.refresh-projects-button:hover {
+  background: #fff4eb;
+  border-color: #f47a13;
+}
+
+.refresh-projects-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.projects-feedback {
+  padding: 35px 15px;
+  text-align: center;
+  color: #7b8495;
+  font-size: 13px;
+}
+
+.projects-feedback h3 {
+  color: #192d55;
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+
+.projects-feedback p {
+  margin: 5px 0;
+}
+
+.projects-error {
+  color: #c24136;
+}
+
+.projects-error button {
+  margin-top: 12px;
+  padding: 8px 14px;
+  background: #f47a13;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.project-status.open {
+  background: #e3f7eb;
+  color: #23975a;
+}
+
+.project-status.cancelled {
+  background: #fff0ee;
+  color: #c24136;
+}
+
+.project-invitation-code {
+  display: inline-block;
+  padding: 5px 8px;
+  background: #fff4eb;
+  color: #d96817;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+
+/* =====================================
+   IMPROVED PROJECT ROOMS TABLE
+===================================== */
+
+.table-wrapper {
+  width: 100%;
+  overflow-x: hidden;
+}
+
+.projects-table {
+  width: 100%;
+  min-width: 0;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+/* Column widths */
+.projects-table th:nth-child(1),
+.projects-table td:nth-child(1) {
+  width: 22%;
+}
+
+.projects-table th:nth-child(2),
+.projects-table td:nth-child(2) {
+  width: 15%;
+}
+
+.projects-table th:nth-child(3),
+.projects-table td:nth-child(3) {
+  width: 9%;
+}
+
+.projects-table th:nth-child(4),
+.projects-table td:nth-child(4) {
+  width: 15%;
+}
+
+.projects-table th:nth-child(5),
+.projects-table td:nth-child(5) {
+  width: 12%;
+}
+
+.projects-table th:nth-child(6),
+.projects-table td:nth-child(6) {
+  width: 11%;
+}
+
+.projects-table th:nth-child(7),
+.projects-table td:nth-child(7) {
+  width: 16%;
+}
+
+/* Table headings */
+.projects-table th {
+  padding: 13px 7px;
+  font-size: 10px;
+  white-space: normal;
+  line-height: 1.4;
+  vertical-align: middle;
+}
+
+/* Table cells */
+.projects-table td {
+  padding: 15px 7px;
+  font-size: 11px;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+/* Project names */
+.projects-table td strong {
+  font-size: 11px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* Project IDs */
+.projects-table td small {
+  font-size: 9px;
+  overflow-wrap: anywhere;
+}
+
+/* Freelancer names */
+.projects-table td:nth-child(2) {
+  overflow-wrap: anywhere;
+}
+
+/* Budget */
+.projects-table td:nth-child(4) {
+  font-size: 10px;
+  font-weight: 600;
+}
+
+/* Deadline */
+.projects-table td:nth-child(5) {
+  font-size: 10px;
+}
+
+/* Status badges */
+.projects-table .project-status {
+  padding: 5px 6px;
+  font-size: 9px;
+  white-space: normal;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* Invitation code */
+.project-invitation-code {
+  display: inline-block;
+  max-width: 100%;
+  padding: 5px 4px;
+  font-size: 9px;
+  letter-spacing: 0.5px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* Hover effect */
+.projects-table tbody tr {
+  transition: background 0.2s ease;
+}
+
+.projects-table tbody tr:hover {
+  background: #fafbfe;
+}
+
+/* Keep horizontal scrolling on small screens */
+@media (max-width: 900px) {
+  .table-wrapper {
+    overflow-x: auto;
+  }
+
+  .projects-table {
+    min-width: 700px;
+    table-layout: auto;
+  }
+
+  .projects-table th,
+  .projects-table td {
+    white-space: nowrap;
   }
 }
