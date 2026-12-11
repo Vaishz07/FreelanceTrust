@@ -1,5 +1,6 @@
 import { useState } from "react";
 import "./ChangePassword.css";
+import API_URL from "../api";
 
 function ChangePassword({ onCancel }) {
   const [currentPassword, setCurrentPassword] = useState("");
@@ -50,7 +51,7 @@ setLoading(true);
     }
 
     const response = await fetch(
-      "http://localhost:5000/api/auth/change-password",
+      `${API_URL}/auth/change-password`,
       {
         method: "PUT",
         headers: {
