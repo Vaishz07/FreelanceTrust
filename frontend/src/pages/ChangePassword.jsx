@@ -12,6 +12,7 @@ function ChangePassword({ onCancel }) {
 
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState("");
+  const [loading, setLoading] = useState(false);
 
   
 const handleSubmit = async (e) => {
@@ -38,7 +39,7 @@ const handleSubmit = async (e) => {
     setMessageType("error");
     return;
   }
-
+setLoading(true);
   try {
     const token = sessionStorage.getItem("token");
 
@@ -82,6 +83,9 @@ const handleSubmit = async (e) => {
     setMessage(error.message || "Something went wrong.");
     setMessageType("error");
   }
+  finally {
+  setLoading(false);
+}
 };
 
 
@@ -161,9 +165,13 @@ const handleSubmit = async (e) => {
             </div>
           )}
 
-          <button type="submit" className="update-password-btn">
-            Update Password
-          </button>
+          <button
+  type="submit"
+  className="update-password-btn"
+  disabled={loading}
+>
+  {loading ? "Updating..." : "Update Password"}
+</button>
 
           {onCancel && (
             <button

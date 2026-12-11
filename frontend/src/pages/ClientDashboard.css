@@ -854,6 +854,17 @@
     padding: 22px 14px;
   }
 
+  .profile-settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  margin-top: 35px;
+}
+
+.profile-settings-section .dashboard-panel {
+  padding: 25px;
+}
+
   .welcome-section h1 {
     font-size: 21px;
   }
