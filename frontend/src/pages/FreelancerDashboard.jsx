@@ -1,167 +1,131 @@
+
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import "./FreelancerDashboard.css";
 
-const projects = [
-  {
-    name: "E-Commerce Website",
-    client: "Arun V.",
-    progress: 75,
-    deadline: "Dec 10, 2026",
-    icon: "💻",
-  },
-  {
-    name: "Mobile App UI",
-    client: "Priya M.",
-    progress: 100,
-    deadline: "Nov 28, 2026",
-    icon: "📱",
-  },
-  {
-    name: "Brand Identity Design",
-    client: "Dinesh R.",
-    progress: 40,
-    deadline: "Dec 15, 2026",
-    icon: "🎨",
-  },
-];
-
-const milestones = [
-  {
-    name: "UI Design – Mobile App",
-    project: "Mobile App UI",
-    date: "Dec 05, 2026",
-    due: "Due in 3 Days",
-  },
-  {
-    name: "Homepage Development",
-    project: "E-Commerce Website",
-    date: "Dec 08, 2026",
-    due: "Due in 6 Days",
-  },
-  {
-    name: "Logo Concepts (Final)",
-    project: "Brand Identity Design",
-    date: "Dec 12, 2026",
-    due: "Due in 10 Days",
-  },
-];
-
-const messages = [
-  {
-    initials: "A",
-    name: "Arun V.",
-    message: "Can you share the updated files?",
-    time: "10:24 AM",
-    color: "blue",
-  },
-  {
-    initials: "P",
-    name: "Priya M.",
-    message: "The design looks great! Just one...",
-    time: "Yesterday",
-    color: "yellow",
-  },
-  {
-    initials: "D",
-    name: "Dinesh R.",
-    message: "When can you deliver the next...",
-    time: "Nov 29",
-    color: "purple",
-  },
-];
-
-const notifications = [
-  {
-    icon: "✓",
-    title: "Milestone Approved",
-    message: "Mobile App UI – Final Design has been approved.",
-    time: "2 hours ago",
-    color: "green",
-  },
-  {
-    icon: "▤",
-    title: "Payment Received",
-    message: "₹25,000 has been released to your account.",
-    time: "5 hours ago",
-    color: "blue",
-  },
-  {
-    icon: "▣",
-    title: "New Project Invitation",
-    message: "You've been invited to bid on Portfolio Website.",
-    time: "Yesterday",
-    color: "purple",
-  },
-];
-
 function FreelancerDashboard() {
+  const navigate = useNavigate();
+
+  const [activeMenu, setActiveMenu] = useState("Dashboard");
+
+  const user = JSON.parse(sessionStorage.getItem("user") || "{}");
+
+  const menuItems = [
+    "Dashboard",
+    "Project Rooms",
+    "Milestones & Payments",
+    "Deliverables",
+    "Invoices",
+    "Disputes",
+    "Transaction History",
+    "Messages",
+    "Notifications",
+    "Profile",
+    "Settings",
+  ];
+
+  const projects = [
+    {
+      name: "E-Commerce Website",
+      client: "Client A",
+      progress: 50,
+      amount: "₹80,000",
+      status: "In Progress",
+    },
+    {
+      name: "Brand Identity Design",
+      client: "Client B",
+      progress: 75,
+      amount: "₹40,000",
+      status: "Awaiting Approval",
+    },
+    {
+      name: "Mobile App UI Design",
+      client: "Client C",
+      progress: 100,
+      amount: "₹50,000",
+      status: "Completed",
+    },
+  ];
+
+  const activities = [
+    {
+      title: "Milestone submitted for approval",
+      time: "Recently",
+    },
+    {
+      title: "Payment released successfully",
+      time: "Yesterday",
+    },
+    {
+      title: "New project room assigned",
+      time: "2 days ago",
+    },
+  ];
+
+  const handleLogout = () => {
+    sessionStorage.removeItem("token");
+    sessionStorage.removeItem("user");
+    navigate("/login");
+  };
+
+  const handleMenuClick = (item) => {
+    setActiveMenu(item);
+
+    if (item === "Profile") {
+      navigate("/edit-profile");
+    } else if (item === "Logout") {
+      handleLogout();
+    }
+  };
+
   return (
     <div className="freelancer-dashboard">
 
       {/* SIDEBAR */}
       <aside className="freelancer-sidebar">
+        <div className="freelancer-brand">
+          <h2>FreelanceTrust</h2>
+          <p>Secure Work • Escrow Payment</p>
+        </div>
 
-        <h2 className="freelancer-logo">
-          Freelance<span>Trust</span>
-        </h2>
+        <div className="freelancer-user">
+          <div className="freelancer-avatar">
+            {(user.fullName || "F").charAt(0).toUpperCase()}
+          </div>
 
-        <div className="freelancer-profile">
-          <div className="profile-avatar">K</div>
-          <h3>Karthik S.</h3>
-          <p>Freelancer</p>
+          <div>
+            <h4>{user.fullName || "Freelancer"}</h4>
+            <p>{user.email || "freelancer@email.com"}</p>
+          </div>
         </div>
 
         <nav className="freelancer-nav">
-          <a className="active" href="/freelancer-dashboard">
-            ⌂ <span>Dashboard</span>
-          </a>
-
-          <a href="#available">
-            ⌕ <span>Available Projects</span>
-          </a>
-
-          <a href="#projects">
-            ▢ <span>My Projects</span>
-          </a>
-
-          <a href="#milestones">
-            ⚑ <span>Milestones</span>
-          </a>
-
-          <a href="#earnings">
-            ▤ <span>Earnings</span>
-          </a>
-
-          <a href="#invoices">
-            ▧ <span>Invoices</span>
-          </a>
-
-          <a href="#vault">
-            ▣ <span>File Vault</span>
-          </a>
-
-          <a href="#messages">
-            ▱ <span>Messages</span>
-            <b>3</b>
-          </a>
-
-          <a href="#notifications">
-            ♧ <span>Notifications</span>
-            <b>5</b>
-          </a>
-
-          <a href="#profile">
-            ♙ <span>Profile</span>
-          </a>
-
-          <a href="#settings">
-            ⚙ <span>Settings</span>
-          </a>
+          {menuItems.map((item) => (
+            <button
+              key={item}
+              className={activeMenu === item ? "active" : ""}
+              onClick={() => handleMenuClick(item)}
+            >
+              {item === "Dashboard" && "▦"}
+              {item === "Project Rooms" && "▣"}
+              {item === "Milestones & Payments" && "₹"}
+              {item === "Deliverables" && "▤"}
+              {item === "Invoices" && "▧"}
+              {item === "Disputes" && "⚖"}
+              {item === "Transaction History" && "↔"}
+              {item === "Messages" && "✉"}
+              {item === "Notifications" && "♧"}
+              {item === "Profile" && "♙"}
+              {item === "Settings" && "⚙"}
+              {" "}{item}
+            </button>
+          ))}
         </nav>
 
-        <a className="logout-link" href="/">
-          ⇥ <span>Logout</span>
-        </a>
-
+        <button className="freelancer-logout" onClick={handleLogout}>
+          ↪ Logout
+        </button>
       </aside>
 
       {/* MAIN CONTENT */}
@@ -169,286 +133,192 @@ function FreelancerDashboard() {
 
         {/* TOPBAR */}
         <header className="freelancer-topbar">
-
-          <input
-            type="search"
-            placeholder="Search projects, clients, skills..."
-            aria-label="Search projects, clients and skills"
-          />
-
-          <div className="topbar-actions">
-            <button aria-label="Notifications">♧</button>
-            <button aria-label="Messages">▱</button>
-            <span>Freelancer</span>
-            <div className="small-avatar">K</div>
+          <div className="freelancer-search">
+            <span>⌕</span>
+            <input
+              type="text"
+              placeholder="Search project rooms, clients, milestones..."
+            />
           </div>
 
+          <div className="freelancer-top-actions">
+            <button aria-label="Messages">✉</button>
+            <button aria-label="Notifications">♧</button>
+            <div className="freelancer-small-avatar">
+              {(user.fullName || "F").charAt(0).toUpperCase()}
+            </div>
+          </div>
         </header>
 
-        {/* WELCOME SECTION */}
-        <section className="freelancer-welcome">
+        {/* PAGE CONTENT */}
+        <div className="freelancer-content">
 
-          <div>
-            <h1>Welcome Back, Karthik! 👋</h1>
+          <div className="freelancer-welcome">
+            <h1>
+              Welcome Back, {user.fullName || "Freelancer"}! 👋
+            </h1>
             <p>
-              Find new opportunities, manage your projects and grow your earnings.
+              Manage your projects, submit milestones and track your
+              earnings securely.
             </p>
           </div>
 
-          <button className="find-projects-button">
-            ⌕ &nbsp; Find New Projects
-          </button>
+          {/* STAT CARDS */}
+          <div className="freelancer-stats">
 
-        </section>
-
-        {/* STATISTICS */}
-        <section className="freelancer-stats">
-
-          <div className="stat-card orange-stat">
-            <div className="stat-icon">▣</div>
-            <div>
-              <h2>08</h2>
-              <p>Active Projects</p>
+            <div className="freelancer-stat-card">
+              <div className="stat-icon orange">▣</div>
+              <div>
+                <h2>4</h2>
+                <p>Active Project Rooms</p>
+              </div>
             </div>
-          </div>
 
-          <div className="stat-card green-stat">
-            <div className="stat-icon">✓</div>
-            <div>
-              <h2>03</h2>
-              <p>Completed Projects</p>
+            <div className="freelancer-stat-card">
+              <div className="stat-icon blue">₹</div>
+              <div>
+                <h2>₹2,40,000</h2>
+                <p>Total Earnings</p>
+              </div>
             </div>
-          </div>
 
-          <div className="stat-card blue-stat">
-            <div className="stat-icon">▤</div>
-            <div>
-              <h2>₹72,500</h2>
-              <p>Total Earnings</p>
+            <div className="freelancer-stat-card">
+              <div className="stat-icon purple">◷</div>
+              <div>
+                <h2>3</h2>
+                <p>Pending Approvals</p>
+              </div>
             </div>
-          </div>
 
-          <div className="stat-card purple-stat">
-            <div className="stat-icon">▦</div>
-            <div>
-              <h2>02</h2>
-              <p>Pending Milestones</p>
+            <div className="freelancer-stat-card">
+              <div className="stat-icon green">✓</div>
+              <div>
+                <h2>₹1,15,000</h2>
+                <p>Released Payments</p>
+              </div>
             </div>
+
           </div>
-
-        </section>
-
-        {/* PROJECTS AND MILESTONES */}
-        <section className="freelancer-middle-grid">
 
           {/* ACTIVE PROJECTS */}
-          <div className="dashboard-card" id="projects">
+          <section className="freelancer-panel">
+            <div className="freelancer-panel-heading">
+              <div>
+                <h2>My Active Project Rooms</h2>
+                <p>Track your ongoing freelance projects.</p>
+              </div>
 
-            <div className="card-heading">
-              <h2>📁 My Active Projects</h2>
-              <a href="#projects">View All →</a>
+              <button className="freelancer-view-btn">
+                View All →
+              </button>
             </div>
 
-            <div className="project-table-wrap">
-
-              <table className="project-table">
-
+            <div className="freelancer-table-wrapper">
+              <table className="freelancer-table">
                 <thead>
                   <tr>
-                    <th>Project</th>
+                    <th>Project Name</th>
                     <th>Client</th>
                     <th>Progress</th>
-                    <th>Deadline</th>
+                    <th>Amount</th>
+                    <th>Status</th>
                   </tr>
                 </thead>
 
                 <tbody>
-                  {projects.map((project) => (
-                    <tr key={project.name}>
-
-                      <td>
-                        {project.icon} &nbsp;
+                  {projects.map((project, index) => (
+                    <tr key={index}>
+                      <td className="project-name">
                         {project.name}
                       </td>
-
                       <td>{project.client}</td>
-
                       <td>
-                        <div className="progress-cell">
-
-                          <div className="progress-track">
-                            <div
-                              style={{
-                                width: `${project.progress}%`,
-                              }}
+                        <div className="freelancer-progress">
+                          <div>
+                            <span
+                              style={{ width: `${project.progress}%` }}
                             />
                           </div>
-
-                          <span>{project.progress}%</span>
-
+                          <small>{project.progress}%</small>
                         </div>
                       </td>
-
-                      <td>{project.deadline}</td>
-
+                      <td>{project.amount}</td>
+                      <td>
+                        <span
+                          className={`freelancer-status ${
+                            project.status === "Completed"
+                              ? "completed"
+                              : project.status === "Awaiting Approval"
+                              ? "pending"
+                              : "progress"
+                          }`}
+                        >
+                          {project.status}
+                        </span>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
-
               </table>
+            </div>
+          </section>
 
+          {/* QUICK ACTIONS */}
+          <section className="freelancer-panel">
+            <div className="freelancer-panel-heading">
+              <div>
+                <h2>Quick Actions</h2>
+                <p>Manage your freelance activities.</p>
+              </div>
             </div>
 
-          </div>
+            <div className="freelancer-quick-actions">
+              <button onClick={() => setActiveMenu("Deliverables")}>
+                <span>↑</span>
+                Submit Deliverable
+              </button>
 
-          {/* UPCOMING MILESTONES */}
-          <div className="dashboard-card" id="milestones">
+              <button onClick={() => setActiveMenu("Milestones & Payments")}>
+                <span>▤</span>
+                View Milestones
+              </button>
 
-            <div className="card-heading">
-              <h2>⚑ Upcoming Milestones</h2>
-              <a href="#milestones">View All →</a>
+              <button onClick={() => setActiveMenu("Invoices")}>
+                <span>₹</span>
+                View Invoices
+              </button>
+
+              <button onClick={() => setActiveMenu("Disputes")}>
+                <span>⚖</span>
+                Raise Dispute
+              </button>
+            </div>
+          </section>
+
+          {/* RECENT ACTIVITY */}
+          <section className="freelancer-panel">
+            <div className="freelancer-panel-heading">
+              <div>
+                <h2>Recent Activity</h2>
+                <p>Your latest project updates.</p>
+              </div>
             </div>
 
-            <div className="milestone-list">
-
-              {milestones.map((milestone) => (
-                <div className="milestone-item" key={milestone.name}>
-
-                  <div className="milestone-circle"></div>
-
-                  <div className="milestone-info">
-                    <strong>{milestone.name}</strong>
-                    <span>{milestone.project}</span>
+            <div className="freelancer-activity-list">
+              {activities.map((activity, index) => (
+                <div className="freelancer-activity" key={index}>
+                  <div className="activity-dot" />
+                  <div>
+                    <h4>{activity.title}</h4>
+                    <p>{activity.time}</p>
                   </div>
-
-                  <span className="milestone-date">
-                    {milestone.date}
-                  </span>
-
-                  <span className="due-badge">
-                    {milestone.due}
-                  </span>
-
                 </div>
               ))}
-
             </div>
+          </section>
 
-          </div>
-
-        </section>
-
-        {/* EARNINGS, MESSAGES AND NOTIFICATIONS */}
-        <section className="freelancer-bottom-grid">
-
-          {/* EARNINGS */}
-          <div className="dashboard-card earnings-card" id="earnings">
-
-            <div className="card-heading">
-              <h2>📈 Earnings Overview</h2>
-
-              <select defaultValue="6" aria-label="Earnings period">
-                <option value="6">Last 6 Months</option>
-                <option value="3">Last 3 Months</option>
-              </select>
-            </div>
-
-            <div className="earnings-total">
-              ₹72,500
-            </div>
-
-            <div className="earnings-chart">
-
-              {[30, 40, 55, 68, 80, 90].map((height, index) => (
-                <div className="chart-column" key={index}>
-
-                  <div
-                    className="chart-bar"
-                    style={{ height: `${height}%` }}
-                  />
-
-                  <span>
-                    {["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][index]}
-                  </span>
-
-                </div>
-              ))}
-
-            </div>
-
-          </div>
-
-          {/* RECENT MESSAGES */}
-          <div className="dashboard-card" id="messages">
-
-            <div className="card-heading">
-              <h2>💬 Recent Messages</h2>
-              <a href="#messages">View All →</a>
-            </div>
-
-            <div className="message-list">
-
-              {messages.map((message) => (
-                <div className="message-item" key={message.name}>
-
-                  <div className={`message-avatar ${message.color}`}>
-                    {message.initials}
-                  </div>
-
-                  <div className="message-content">
-                    <strong>{message.name}</strong>
-                    <p>{message.message}</p>
-                  </div>
-
-                  <span className="message-time">
-                    {message.time}
-                  </span>
-
-                </div>
-              ))}
-
-            </div>
-
-          </div>
-
-          {/* NOTIFICATIONS */}
-          <div className="dashboard-card" id="notifications">
-
-            <div className="card-heading">
-              <h2>♧ Notifications</h2>
-              <a href="#notifications">View All →</a>
-            </div>
-
-            <div className="notification-list">
-
-              {notifications.map((notification) => (
-                <div
-                  className="notification-item"
-                  key={notification.title}
-                >
-
-                  <div className={`notification-icon ${notification.color}`}>
-                    {notification.icon}
-                  </div>
-
-                  <div className="notification-content">
-                    <strong>{notification.title}</strong>
-                    <p>{notification.message}</p>
-                  </div>
-
-                  <span>{notification.time}</span>
-
-                </div>
-              ))}
-
-            </div>
-
-          </div>
-
-        </section>
-
+        </div>
       </main>
-
     </div>
   );
 }
