@@ -4,6 +4,7 @@ import "./ClientDashboard.css";
 import API_URL from "../api";
 import ChangePassword from "./ChangePassword";
 import CreateProjectRoom from "./CreateProjectRoom";
+import ProjectRoomDetails from "./ProjectRoomDetails";
 
 
 
@@ -47,6 +48,7 @@ function ClientDashboard() {
   const [projects, setProjects] = useState([]);
 const [projectsLoading, setProjectsLoading] = useState(true);
 const [projectsError, setProjectsError] = useState("");
+const [selectedProjectId, setSelectedProjectId] = useState(null);
 
 const fetchProjects = useCallback(async () => {
   setProjectsLoading(true);
@@ -236,7 +238,16 @@ const fetchProjects = useCallback(async () => {
 
         <div className="dashboard-content" id="dashboard">
 
-           {showEditProfile ? (
+          {selectedProjectId ? (
+  <ProjectRoomDetails
+    projectId={selectedProjectId}
+    onBack={() => setSelectedProjectId(null)}
+    onCancelled={() => {
+      setSelectedProjectId(null);
+      fetchProjects();
+    }}
+  />
+) : showEditProfile ? (
   <>
     <EditProfile
       fullName={user?.fullName || ""}
@@ -375,9 +386,15 @@ const fetchProjects = useCallback(async () => {
           {projects.map((project) => (
             <tr key={project._id}>
               <td>
-                <strong>{project.title}</strong>
-                <small>{project._id}</small>
-              </td>
+  <button
+    type="button"
+    className="project-title-button"
+    onClick={() => setSelectedProjectId(project._id)}
+  >
+    {project.title}
+  </button>
+  <small>{project._id}</small>
+</td>
 
               <td>
                 {project.members?.length > 0
