@@ -1,6 +1,13 @@
 
 const crypto = require("crypto");
+const mongoose = require("mongoose");
 const Project = require("../models/Project");
+
+// Validate MongoDB ObjectId
+const isValidObjectId = (id) => {
+  return mongoose.Types.ObjectId.isValid(id) &&
+    String(new mongoose.Types.ObjectId(id)) === String(id);
+};
 
 // Generate a unique invitation code
 const generateInvitationCode = () => {
@@ -157,6 +164,11 @@ const getMyProjects = async (req, res) => {
 // 3. Get a particular Project Room
 const getProjectById = async (req, res) => {
   try {
+    if (!isValidObjectId(req.params.id)) {
+  return res.status(400).json({
+    message: "Invalid Project Room ID"
+  });
+}
     const project = await Project.findById(req.params.id)
       .populate("client", "fullName email")
       .populate("members.freelancer", "fullName email")

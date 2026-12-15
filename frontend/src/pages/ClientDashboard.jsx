@@ -8,6 +8,7 @@ import ProjectRoomDetails from "./ProjectRoomDetails";
 
 
 
+
 const activities = [
   {
     icon: "✓",
@@ -49,6 +50,7 @@ function ClientDashboard() {
 const [projectsLoading, setProjectsLoading] = useState(true);
 const [projectsError, setProjectsError] = useState("");
 const [selectedProjectId, setSelectedProjectId] = useState(null);
+const [activeSection, setActiveSection] = useState("dashboard");
 
 const fetchProjects = useCallback(async () => {
   setProjectsLoading(true);
@@ -81,6 +83,15 @@ const fetchProjects = useCallback(async () => {
     setProjectsLoading(false);
   }
 }, []);
+
+const handleNavigation = (section) => {
+  setActiveSection(section);
+
+  // Close any currently opened page
+  setSelectedProjectId(null);
+  setShowEditProfile(false);
+  setShowCreateProjectRoom(false);
+};
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -154,48 +165,77 @@ const fetchProjects = useCallback(async () => {
         </div>
 
         <nav className="sidebar-menu">
-          <a
-  href="#dashboard"
-  className={!showEditProfile && !showCreateProjectRoom ? "active" : ""}
-  onClick={(event) => {
-    event.preventDefault();
-    setShowEditProfile(false);
-    setShowCreateProjectRoom(false);
-  }}
->
-  ⌂ Dashboard
-</a>  
-          <a href="#projects">▣ Project Rooms</a>
-          <a
-  href="#create-project"
-  className={showCreateProjectRoom ? "active" : ""}
-  onClick={(event) => {
-    event.preventDefault();
-    setShowEditProfile(false);
-    setShowCreateProjectRoom(true);
-  }}
->
-  ＋ Create Project Room
-</a>
-          <a href="#milestones">◈ Milestones & Payments</a>
-          <a href="#deliverables">▤ Deliverables</a>
-          <a href="#invoices">▧ Invoices</a>
-          <a href="#disputes">⚠ Disputes</a>
-          <a href="#transactions">◷ Transaction History</a>
-          <a href="#messages">✉ Messages</a>
-          <a href="#notifications">♧ Notifications</a>
-          <a
-  href="#profile"
-  onClick={(event) => {
-    event.preventDefault();
-    setShowCreateProjectRoom(false);
-    setShowEditProfile(true);
-  }}
->
-  ♙ Profile
-</a>
-          <a href="#settings">⚙ Settings</a>
-        </nav>
+
+  <a
+    href="#dashboard"
+    className={activeSection === "dashboard" ? "active" : ""}
+    onClick={(e) => {
+      e.preventDefault();
+      handleNavigation("dashboard");
+    }}
+  >
+    ⌂ Dashboard
+  </a>
+
+  <a
+    href="#projects"
+    className={activeSection === "projects" ? "active" : ""}
+    onClick={(e) => {
+      e.preventDefault();
+      handleNavigation("projects");
+    }}
+  >
+    ▣ Project Rooms
+  </a>
+
+  <a
+    href="#create-project"
+    className={activeSection === "create" ? "active" : ""}
+    onClick={(e) => {
+      e.preventDefault();
+      handleNavigation("create");
+      setShowCreateProjectRoom(true);
+    }}
+  >
+    ＋ Create Project Room
+  </a>
+
+  {[
+    ["milestones", "◈ Milestones & Payments"],
+    ["deliverables", "▤ Deliverables"],
+    ["invoices", "▧ Invoices"],
+    ["disputes", "⚠ Disputes"],
+    ["transactions", "◷ Transaction History"],
+    ["messages", "✉ Messages"],
+    ["notifications", "♧ Notifications"],
+    ["settings", "⚙ Settings"],
+  ].map(([section, label]) => (
+    <a
+      key={section}
+      href={`#${section}`}
+      className={activeSection === section ? "active" : ""}
+      onClick={(e) => {
+        e.preventDefault();
+        handleNavigation(section);
+      }}
+    >
+      {label}
+    </a>
+  ))}
+
+  <a
+    href="#profile"
+    className={activeSection === "profile" ? "active" : ""}
+    onClick={(e) => {
+      e.preventDefault();
+      handleNavigation("profile");
+      setShowEditProfile(true);
+    }}
+  >
+    ♙ Profile
+  </a>
+
+</nav>
 
         <div className="sidebar-logout">
   <button
@@ -240,13 +280,14 @@ const fetchProjects = useCallback(async () => {
 
           {selectedProjectId ? (
   <ProjectRoomDetails
-    projectId={selectedProjectId}
-    onBack={() => setSelectedProjectId(null)}
-    onCancelled={() => {
-      setSelectedProjectId(null);
-      fetchProjects();
-    }}
-  />
+  projectId={selectedProjectId}
+  onBack={() => handleNavigation("dashboard")}
+  onCancelled={() => {
+    setSelectedProjectId(null);
+    setActiveSection("dashboard");
+    fetchProjects();
+  }}
+/>
 ) : showEditProfile ? (
   <>
     <EditProfile
@@ -389,7 +430,12 @@ const fetchProjects = useCallback(async () => {
   <button
     type="button"
     className="project-title-button"
-    onClick={() => setSelectedProjectId(project._id)}
+    onClick={() => {
+  setActiveSection("details");
+  setShowEditProfile(false);
+  setShowCreateProjectRoom(false);
+  setSelectedProjectId(project._id);
+}}
   >
     {project.title}
   </button>

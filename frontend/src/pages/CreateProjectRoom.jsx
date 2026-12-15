@@ -1,426 +1,242 @@
 
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
+import "./CreateProjectRoom.css";
 import API_URL from "../api";
-import "./ProjectRoomDetails.css";
 
-function ProjectRoomDetails({ projectId, onBack, onCancelled }) {
-  const [project, setProject] = useState(null);
-  const [loading, setLoading] = useState(true);
+function CreateProjectRoom({ onCancel, onCreated }) {
+  const [formData, setFormData] = useState({
+    title: "",
+    description: "",
+    maxFreelancers: "1",
+    budget: "",
+    deadline: "",
+  });
+
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
-  const [actionLoading, setActionLoading] = useState("");
+  const [success, setSuccess] = useState("");
+  const [invitationCode, setInvitationCode] = useState("");
 
-  const fetchProjectDetails = useCallback(async () => {
-    setLoading(true);
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+
+    setFormData((previous) => ({
+      ...previous,
+      [name]: value,
+    }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
     setError("");
+    setSuccess("");
+    setInvitationCode("");
+
+    if (
+      !formData.title.trim() ||
+      !formData.description.trim() ||
+      !formData.budget ||
+      !formData.deadline
+    ) {
+      setError("Please fill in all the fields.");
+      return;
+    }
+
+    if (Number(formData.budget) <= 0) {
+      setError("Please enter a valid project budget.");
+      return;
+    }
 
     try {
+      setLoading(true);
+
       const token = sessionStorage.getItem("token");
 
       if (!token) {
-        throw new Error("Your session has expired. Please log in again.");
+        throw new Error("Session expired. Please log in again.");
       }
 
-      const response = await fetch(`${API_URL}/projects/${projectId}`, {
-        method: "GET",
+      const response = await fetch(`${API_URL}/projects`, {
+        method: "POST",
         headers: {
+          "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
+        body: JSON.stringify({
+          title: formData.title.trim(),
+          description: formData.description.trim(),
+          maxFreelancers: Number(formData.maxFreelancers),
+          budget: Number(formData.budget),
+          currency: "INR",
+          deadline: formData.deadline,
+        }),
       });
 
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || "Unable to load Project Room.");
+        throw new Error(data.message || "Failed to create Project Room.");
       }
 
-      setProject(data.project || data);
+      const project = data.project;
+
+      if (!project) {
+        throw new Error("Project was created, but its details were not returned.");
+      }
+
+      setInvitationCode(project.invitationCode || "");
+      setSuccess(data.message || "Project Room created successfully!");
+
+      if (onCreated) {
+        onCreated(project);
+      }
     } catch (err) {
       setError(err.message || "Something went wrong.");
     } finally {
       setLoading(false);
     }
-  }, [projectId]);
-
-  useEffect(() => {
-    fetchProjectDetails();
-  }, [fetchProjectDetails]);
-
-  const handleRequest = async (freelancerId, status) => {
-    setActionLoading(freelancerId);
-    setMessage("");
-    setError("");
-
-    try {
-      const token = sessionStorage.getItem("token");
-
-      const response = await fetch(
-        `${API_URL}/projects/${projectId}/requests/${freelancerId}`,
-        {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({ status }),
-        }
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || `Unable to ${status} request.`);
-      }
-
-      setMessage(
-        data.message ||
-          `Freelancer request ${status} successfully.`
-      );
-
-      await fetchProjectDetails();
-    } catch (err) {
-      setError(err.message || "Something went wrong.");
-    } finally {
-      setActionLoading("");
-    }
   };
 
-  const handleCancelProject = async () => {
-    const confirmed = window.confirm(
-      "Are you sure you want to cancel this Project Room? This action may not be reversible."
-    );
-
-    if (!confirmed) return;
-
-    setActionLoading("cancel");
-    setMessage("");
-    setError("");
-
+  const copyCode = async () => {
     try {
-      const token = sessionStorage.getItem("token");
-
-      const response = await fetch(
-        `${API_URL}/projects/${projectId}/cancel`,
-        {
-          method: "PUT",
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Unable to cancel Project Room.");
-      }
-
-      if (onCancelled) {
-        onCancelled();
-      }
-    } catch (err) {
-      setError(err.message || "Something went wrong.");
-    } finally {
-      setActionLoading("");
-    }
-  };
-
-  const handleCopyCode = async () => {
-    if (!project?.invitationCode) return;
-
-    try {
-      await navigator.clipboard.writeText(project.invitationCode);
-      setMessage("Invitation code copied successfully!");
-      setError("");
+      await navigator.clipboard.writeText(invitationCode);
+      setSuccess("Invitation code copied successfully!");
     } catch {
-      setError("Unable to copy the invitation code. Please copy it manually.");
+      setError("Unable to copy the code. Please copy it manually.");
     }
   };
-
-  const formatBudget = (amount, currency) =>
-    new Intl.NumberFormat("en-IN", {
-      style: "currency",
-      currency: currency || "INR",
-      maximumFractionDigits: 2,
-    }).format(amount || 0);
-
-  const formatDate = (date) =>
-    date
-      ? new Date(date).toLocaleDateString("en-IN", {
-          day: "2-digit",
-          month: "long",
-          year: "numeric",
-        })
-      : "Not specified";
-
-  if (loading) {
-    return (
-      <div className="project-details-page">
-        <div className="project-details-feedback">
-          Loading Project Room details...
-        </div>
-      </div>
-    );
-  }
-
-  if (error && !project) {
-    return (
-      <div className="project-details-page">
-        <button className="project-back-button" onClick={onBack}>
-          ← Back to Dashboard
-        </button>
-
-        <div className="project-details-feedback project-details-error">
-          {error}
-          <button onClick={fetchProjectDetails}>Try Again</button>
-        </div>
-      </div>
-    );
-  }
-
-  if (!project) return null;
-
-  const members = project.members || [];
-  const requests = project.joinRequests || [];
-  const pendingRequests = requests.filter(
-    (request) => request.status === "pending"
-  );
-
-  const isOpen = project.status === "open";
 
   return (
-    <div className="project-details-page">
-      <button className="project-back-button" onClick={onBack}>
-        ← Back to Dashboard
-      </button>
-
-      <div className="project-details-heading">
-        <div>
-          <span className="project-details-eyebrow">PROJECT ROOM</span>
-          <h1>{project.title}</h1>
-          <p>Project ID: {project._id}</p>
-        </div>
-
-        <span
-          className={`project-details-status ${
-            isOpen ? "status-open" : "status-cancelled"
-          }`}
-        >
-          {project.status}
-        </span>
+    <div className="create-project-page">
+      <div className="create-project-heading">
+        <h2>Create Project Room</h2>
+        <p>
+          Create a secure workspace and invite freelancers to collaborate.
+        </p>
       </div>
 
-      {message && (
-        <div className="project-details-message success">
-          {message}
-        </div>
-      )}
-
-      {error && (
-        <div className="project-details-message error">
-          {error}
-        </div>
-      )}
-
-      <section className="project-details-card">
-        <h2>Project Overview</h2>
-        <p className="project-description">
-          {project.description || "No project description provided."}
-        </p>
-
-        <div className="project-overview-grid">
-          <div className="project-overview-item">
-            <span>Total Project Budget</span>
-            <strong>
-              {formatBudget(project.budget, project.currency)}
-            </strong>
+      <div className="create-project-card">
+        <form onSubmit={handleSubmit}>
+          <div className="create-project-field">
+            <label>Project Title</label>
+            <input
+              type="text"
+              name="title"
+              value={formData.title}
+              onChange={handleChange}
+              placeholder="Enter project title"
+              required
+            />
           </div>
 
-          <div className="project-overview-item">
-            <span>Freelancer Capacity</span>
-            <strong>
-              {members.length}/{project.maxFreelancers}
-            </strong>
+          <div className="create-project-field">
+            <label>Project Description</label>
+            <textarea
+              name="description"
+              value={formData.description}
+              onChange={handleChange}
+              placeholder="Describe your project requirements..."
+              rows="4"
+              required
+            />
           </div>
 
-          <div className="project-overview-item">
-            <span>Project Deadline</span>
-            <strong>{formatDate(project.deadline)}</strong>
+          <div className="create-project-row">
+            <div className="create-project-field">
+              <label>Maximum Freelancers</label>
+              <select
+                name="maxFreelancers"
+                value={formData.maxFreelancers}
+                onChange={handleChange}
+              >
+                {Array.from({ length: 10 }, (_, i) => i + 1).map((number) => (
+                  <option key={number} value={number}>
+                    {number} {number === 1 ? "Freelancer" : "Freelancers"}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="create-project-field">
+              <label>Total Project Budget (₹)</label>
+              <input
+                type="number"
+                name="budget"
+                min="1"
+                step="0.01"
+                value={formData.budget}
+                onChange={handleChange}
+                placeholder="Enter total budget"
+                required
+              />
+            </div>
           </div>
 
-          <div className="project-overview-item">
-            <span>Created On</span>
-            <strong>{formatDate(project.createdAt)}</strong>
-          </div>
-        </div>
-      </section>
-
-      <section className="project-invitation-card">
-        <div>
-          <span>YOUR PROJECT INVITATION CODE</span>
-          <h2>{project.invitationCode || "Not available"}</h2>
-          <p>Share this code with freelancers so they can request to join.</p>
-        </div>
-
-        {project.invitationCode && (
-          <button onClick={handleCopyCode}>
-            Copy Code
-          </button>
-        )}
-      </section>
-
-      <section className="project-details-card">
-        <div className="project-section-heading">
-          <div>
-            <h2>Freelancer Join Requests</h2>
-            <p>Review freelancers who want to join this Project Room.</p>
-          </div>
-          <span className="project-count">
-            {pendingRequests.length} Pending
-          </span>
-        </div>
-
-        {pendingRequests.length === 0 ? (
-          <div className="project-empty-state">
-            <span>♧</span>
-            <h3>No pending requests</h3>
-            <p>New freelancer requests will appear here.</p>
-          </div>
-        ) : (
-          <div className="project-request-list">
-            {pendingRequests.map((request) => {
-              const freelancer = request.freelancer;
-              const freelancerId =
-                typeof freelancer === "object"
-                  ? freelancer?._id
-                  : freelancer;
-
-              const freelancerName =
-                typeof freelancer === "object"
-                  ? freelancer?.fullName || "Freelancer"
-                  : "Freelancer";
-
-              const freelancerEmail =
-                typeof freelancer === "object"
-                  ? freelancer?.email || ""
-                  : "";
-
-              return (
-                <div
-                  className="project-request-item"
-                  key={request._id || freelancerId}
-                >
-                  <div className="project-request-avatar">
-                    {freelancerName.charAt(0).toUpperCase()}
-                  </div>
-
-                  <div className="project-request-info">
-                    <h3>{freelancerName}</h3>
-                    <p>{freelancerEmail || `Freelancer ID: ${freelancerId}`}</p>
-                    <small>
-                      Requested: {formatDate(request.requestedAt)}
-                    </small>
-                  </div>
-
-                  <div className="project-request-actions">
-                    <button
-                      className="request-approve-button"
-                      disabled={!isOpen || actionLoading !== ""}
-                      onClick={() =>
-                        handleRequest(freelancerId, "approved")
-                      }
-                    >
-                      {actionLoading === freelancerId
-                        ? "Please wait..."
-                        : "Approve"}
-                    </button>
-
-                    <button
-                      className="request-reject-button"
-                      disabled={!isOpen || actionLoading !== ""}
-                      onClick={() =>
-                        handleRequest(freelancerId, "rejected")
-                      }
-                    >
-                      Reject
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </section>
-
-      <section className="project-details-card">
-        <div className="project-section-heading">
-          <div>
-            <h2>Project Members</h2>
-            <p>Freelancers approved to work on this Project Room.</p>
-          </div>
-          <span className="project-count">
-            {members.length} / {project.maxFreelancers}
-          </span>
-        </div>
-
-        {members.length === 0 ? (
-          <div className="project-empty-state">
-            <span>♙</span>
-            <h3>No members yet</h3>
-            <p>Approved freelancers will appear here.</p>
-          </div>
-        ) : (
-          <div className="project-member-list">
-            {members.map((member) => {
-              const freelancer = member.freelancer || {};
-
-              return (
-                <div
-                  className="project-member-item"
-                  key={member._id || freelancer._id}
-                >
-                  <div className="project-request-avatar">
-                    {(freelancer.fullName || "F")
-                      .charAt(0)
-                      .toUpperCase()}
-                  </div>
-
-                  <div>
-                    <h3>{freelancer.fullName || "Freelancer"}</h3>
-                    <p>{freelancer.email || "Email not available"}</p>
-                  </div>
-
-                  <span className="project-member-badge">
-                    Approved
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </section>
-
-      {isOpen && (
-        <section className="project-danger-zone">
-          <div>
-            <h2>Cancel Project Room</h2>
-            <p>
-              Cancelling this room will prevent further project participation.
-            </p>
+          <div className="create-project-field">
+            <label>Project Deadline</label>
+            <input
+              type="date"
+              name="deadline"
+              value={formData.deadline}
+              onChange={handleChange}
+              min={new Date().toISOString().split("T")[0]}
+              required
+            />
           </div>
 
-          <button
-            disabled={actionLoading !== ""}
-            onClick={handleCancelProject}
-          >
-            {actionLoading === "cancel"
-              ? "Cancelling..."
-              : "Cancel Project Room"}
-          </button>
-        </section>
-      )}
+          <div className="create-project-currency">
+            <span>Payment Currency</span>
+            <strong>INR – Indian Rupee (₹)</strong>
+          </div>
+
+          {error && (
+            <div className="create-project-error">{error}</div>
+          )}
+
+          {success && (
+            <div className="create-project-success">{success}</div>
+          )}
+
+          {invitationCode && (
+            <div className="invitation-code-card">
+              <div>
+                <label>YOUR PROJECT INVITATION CODE</label>
+                <h2>{invitationCode}</h2>
+                <p>
+                  Share this code with freelancers so they can request to join.
+                </p>
+              </div>
+
+              <button type="button" onClick={copyCode}>
+                Copy Code
+              </button>
+            </div>
+          )}
+
+          <div className="create-project-actions">
+            {onCancel && (
+              <button
+                type="button"
+                className="create-project-cancel"
+                onClick={onCancel}
+              >
+                Cancel
+              </button>
+            )}
+
+            <button
+              type="submit"
+              className="create-project-submit"
+              disabled={loading}
+            >
+              {loading ? "Creating..." : "+ Create Project Room"}
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }
 
-export default ProjectRoomDetails;
+export default CreateProjectRoom;
