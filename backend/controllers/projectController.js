@@ -2,6 +2,7 @@
 const crypto = require("crypto");
 const mongoose = require("mongoose");
 const Project = require("../models/Project");
+const User = require("../models/user");
 
 // Validate MongoDB ObjectId
 const isValidObjectId = (id) => {
@@ -297,6 +298,14 @@ const requestToJoin = async (req, res) => {
 // 5. Client approves or rejects a freelancer
 const reviewJoinRequest = async (req, res) => {
   try {
+    if (
+  !isValidObjectId(req.params.id) ||
+  !isValidObjectId(req.params.freelancerId)
+) {
+  return res.status(400).json({
+    message: "Invalid Project Room ID or Freelancer ID"
+  });
+}
     const { status } = req.body;
     const { id, freelancerId } = req.params;
 
@@ -319,6 +328,21 @@ const reviewJoinRequest = async (req, res) => {
         message: "Only the project owner can review join requests"
       });
     }
+
+    // Verify that the requested user exists and is a freelancer
+const freelancer = await User.findById(freelancerId).select("role");
+
+if (!freelancer) {
+  return res.status(404).json({
+    message: "Freelancer account not found"
+  });
+}
+
+if (freelancer.role !== "freelancer") {
+  return res.status(400).json({
+    message: "Only registered freelancers can join a Project Room"
+  });
+}
 
     const joinRequest = project.joinRequests.find(
       request => request.freelancer.toString() === freelancerId
@@ -379,6 +403,11 @@ const reviewJoinRequest = async (req, res) => {
 // 6. Cancel a Project Room
 const cancelProject = async (req, res) => {
   try {
+    if (!isValidObjectId(req.params.id)) {
+  return res.status(400).json({
+    message: "Invalid Project Room ID"
+  });
+}
     const project = await Project.findById(req.params.id);
 
     if (!project) {
