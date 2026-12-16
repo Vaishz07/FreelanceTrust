@@ -25,10 +25,19 @@ app.use("/api/auth", authRoutes);
 
 app.use("/api/projects", projectRoutes);
 
+app.use("/api/auth", authRoutes);
+app.use("/api/projects", projectRoutes);
+
+app.use("/api/agreements", agreementRoutes);
+
+
 const startServer = async () => {
   await connectDB();
 
   const PORT = process.env.PORT || 5000;
+
+  
+const agreementRoutes = require("./routes/agreementRoutes");
 
   app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
