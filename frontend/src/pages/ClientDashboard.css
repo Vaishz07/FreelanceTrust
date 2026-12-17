@@ -1137,20 +1137,3 @@ button.create-project-button {
     white-space: nowrap;
   }
 }
-.project-title-button {
-  display: block;
-  padding: 0;
-  border: none;
-  background: transparent;
-  color: #192d55;
-  font: inherit;
-  font-weight: 700;
-  font-size: 12px;
-  text-align: left;
-  cursor: pointer;
-  transition: color 0.2s ease;
-}
-
-.project-title-button:hover {
-  color: #f47a13;
-}

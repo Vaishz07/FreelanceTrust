@@ -7,6 +7,44 @@ function FreelancerDashboard() {
   const navigate = useNavigate();
 
   const [activeMenu, setActiveMenu] = useState("Dashboard");
+  const [invitationCode, setInvitationCode] = useState("");
+const [joinMessage, setJoinMessage] = useState("");
+
+const [myProjectRooms] = useState([
+  {
+    id: 1,
+    name: "E-Commerce Website",
+    client: "Client A",
+    status: "Approved",
+  },
+  {
+    id: 2,
+    name: "Brand Identity Design",
+    client: "Client B",
+    status: "Pending",
+  },
+  {
+    id: 3,
+    name: "Mobile App UI Design",
+    client: "Client C",
+    status: "Rejected",
+  },
+]);
+
+const handleJoinProject = (e) => {
+  e.preventDefault();
+
+  if (!invitationCode.trim()) {
+    setJoinMessage("Please enter an invitation code.");
+    return;
+  }
+
+  setJoinMessage(
+    "Demo only: Your join request would be submitted to the project owner."
+  );
+
+  setInvitationCode("");
+};
 
   const user = JSON.parse(sessionStorage.getItem("user") || "{}");
 
@@ -81,6 +119,67 @@ function FreelancerDashboard() {
 
   return (
     <div className="freelancer-dashboard">
+      {activeMenu === "Project Rooms" ? (
+  <div className="freelancer-project-rooms">
+
+    <div className="freelancer-welcome">
+      <h1>Project Rooms</h1>
+      <p>Join projects using an invitation code and track your requests.</p>
+    </div>
+
+    <section className="freelancer-panel">
+      <div className="freelancer-panel-heading">
+        <div>
+          <h2>Join a Project Room</h2>
+          <p>Enter the invitation code shared by your client.</p>
+        </div>
+      </div>
+
+      <form onSubmit={handleJoinProject} className="join-project-form">
+        <input
+          type="text"
+          placeholder="Enter invitation code"
+          value={invitationCode}
+          onChange={(e) => setInvitationCode(e.target.value)}
+        />
+
+        <button type="submit">Join Project Room</button>
+      </form>
+
+      {joinMessage && (
+        <p className="join-project-message">{joinMessage}</p>
+      )}
+    </section>
+
+    <section className="freelancer-panel">
+      <div className="freelancer-panel-heading">
+        <div>
+          <h2>My Project Rooms</h2>
+          <p>View your project membership and join request status.</p>
+        </div>
+      </div>
+
+      <div className="freelancer-room-list">
+        {myProjectRooms.map((room) => (
+          <div className="freelancer-room-card" key={room.id}>
+            <div>
+              <h3>{room.name}</h3>
+              <p>Client: {room.client}</p>
+            </div>
+
+            <span
+              className={`freelancer-room-status ${room.status.toLowerCase()}`}
+            >
+              {room.status}
+            </span>
+          </div>
+        ))}
+      </div>
+    </section>
+
+  </div>
+) : (
+  <>
 
       {/* SIDEBAR */}
       <aside className="freelancer-sidebar">
@@ -321,6 +420,9 @@ function FreelancerDashboard() {
 
         </div>
       </main>
+
+      </>
+    )}
     </div>
   );
 }

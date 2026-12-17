@@ -130,7 +130,9 @@ const handleNavigation = (section) => {
   }, []);
 
   useEffect(() => {
-  fetchProjects();
+  const timeoutId = window.setTimeout(fetchProjects, 0);
+
+  return () => window.clearTimeout(timeoutId);
 }, [fetchProjects]);
 
     if (loading) {
