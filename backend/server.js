@@ -9,6 +9,8 @@ const authRoutes = require("./routes/authRoutes");
 
 const projectRoutes = require("./routes/projectRoutes");
 
+const agreementRoutes = require("./routes/agreementRoutes");
+
 const app = express();
 
 app.use(cors());
