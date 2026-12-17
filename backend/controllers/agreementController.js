@@ -191,6 +191,104 @@ const createAgreement = async (req, res) => {
   }
 };
 
+
+// Get agreements belonging to logged-in user
+const getMyAgreements = async (req, res) => {
+  try {
+    const query =
+      req.user.role === "client"
+        ? { client: req.user.id }
+        : req.user.role === "freelancer"
+        ? { freelancer: req.user.id }
+        : null;
+
+    if (!query) {
+      return res.status(403).json({
+        message: "You are not authorized to view agreements"
+      });
+    }
+
+    const agreements = await Agreement.find(query)
+      .populate("project", "title status")
+      .populate("client", "fullName email")
+      .populate("freelancer", "fullName email")
+      .sort({ createdAt: -1 });
+
+    return res.status(200).json({
+      count: agreements.length,
+      agreements
+    });
+
+  } catch (error) {
+    console.error("GET MY AGREEMENTS ERROR:", error);
+
+    return res.status(500).json({
+      message: "Failed to fetch agreements"
+    });
+  }
+};
+
+
+// Get a particular agreement by ID
+const getAgreementById = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    // 1. Validate Agreement ID
+    if (
+      !mongoose.Types.ObjectId.isValid(id) ||
+      String(new mongoose.Types.ObjectId(id)) !== id
+    ) {
+      return res.status(400).json({
+        message: "Invalid Agreement ID"
+      });
+    }
+
+    // 2. Find agreement and populate related information
+    const agreement = await Agreement.findById(id)
+      .populate("project", "title description status")
+      .populate("client", "fullName email")
+      .populate("freelancer", "fullName email");
+
+    if (!agreement) {
+      return res.status(404).json({
+        message: "Agreement not found"
+      });
+    }
+
+    // 3. Check whether logged-in user is the client
+    const isClient =
+      agreement.client &&
+      agreement.client._id.toString() === req.user.id;
+
+    // 4. Check whether logged-in user is the assigned freelancer
+    const isFreelancer =
+      agreement.freelancer &&
+      agreement.freelancer._id.toString() === req.user.id;
+
+    // 5. Only agreement participants can access it
+    if (!isClient && !isFreelancer) {
+      return res.status(403).json({
+        message: "You are not authorized to view this agreement"
+      });
+    }
+
+    return res.status(200).json({
+      agreement
+    });
+
+  } catch (error) {
+    console.error("GET AGREEMENT ERROR:", error);
+
+    return res.status(500).json({
+      message: "Failed to fetch agreement"
+    });
+  }
+};
+
+
 module.exports = {
-  createAgreement
+  createAgreement,
+  getMyAgreements,
+  getAgreementById
 };
