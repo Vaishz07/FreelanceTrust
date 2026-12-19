@@ -5,10 +5,18 @@ const router = express.Router();
 const protect = require("../middleware/authMiddleware");
 
 const {
-  createAgreement
+  createAgreement,
+  getMyAgreements,
+  getAgreementById
 } = require("../controllers/agreementController");
 
-// Create an individual freelancer agreement
+// Create agreement
 router.post("/", protect, createAgreement);
+
+// Fetch logged-in user's agreements
+router.get("/my-agreements", protect, getMyAgreements);
+
+// Fetch a particular agreement by ID
+router.get("/:id", protect, getAgreementById);
 
 module.exports = router;
