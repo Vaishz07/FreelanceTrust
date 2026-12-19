@@ -11,10 +11,13 @@ const projectRoutes = require("./routes/projectRoutes");
 
 const agreementRoutes = require("./routes/agreementRoutes");
 
+const milestoneRoutes = require("./routes/milestoneRoutes");
+
 const app = express();
 
 app.use(cors());
 app.use(express.json());
+app.use("/api/milestones", milestoneRoutes);
 
 app.get("/", (req, res) => {
   res.json({
