@@ -8,18 +8,27 @@ const {
   createAgreement,
   getMyAgreements,
   getAgreementById,
-  respondToAgreement
+  respondToAgreement,
+  reviseAgreement,
+  cancelAgreement
 } = require("../controllers/agreementController");
 
 // Create agreement
 router.post("/", protect, createAgreement);
 
-// Fetch logged-in user's agreements
+// List logged-in user's agreements
 router.get("/my-agreements", protect, getMyAgreements);
 
-// Fetch a particular agreement by ID
-router.get("/:id", protect, getAgreementById);
-
+// Freelancer accepts or rejects
 router.put("/:id/respond", protect, respondToAgreement);
+
+// Client revises and resends
+router.put("/:id/revise", protect, reviseAgreement);
+
+// Client cancels agreement
+router.put("/:id/cancel", protect, cancelAgreement);
+
+// Get agreement details
+router.get("/:id", protect, getAgreementById);
 
 module.exports = router;

@@ -1,65 +1,44 @@
 
 const mongoose = require("mongoose");
-
 const Agreement = require("../models/Agreement");
 const Project = require("../models/Project");
 
-// Create an individual freelancer agreement
+// ==========================================
+// CREATE AGREEMENT
+// POST /api/agreements
+// ==========================================
 const createAgreement = async (req, res) => {
   try {
-    // 1. Only clients can create agreements
     if (req.user.role !== "client") {
-      return res.status(403).json({
-        message: "Only clients can create freelancer agreements"
-      });
+      return res.status(403).json({ message: "Only clients can create agreements" });
     }
 
     const {
       projectId,
       freelancerId,
       scopeOfWork,
+      expectedDeliverables,
       amount,
       currency,
       deadline,
       terms
     } = req.body;
 
-    // 2. Validate required fields
-    if (
-      !projectId ||
-      !freelancerId ||
-      !scopeOfWork ||
-      amount === undefined ||
-      !deadline
-    ) {
-      return res.status(400).json({
-        message: "Please provide all required agreement details"
-      });
+    if (!projectId || !freelancerId || !scopeOfWork || amount === undefined || !deadline) {
+      return res.status(400).json({ message: "Please provide all required fields" });
     }
 
-    // 3. Validate MongoDB IDs
     if (
-      !mongoose.isValidObjectId(projectId) ||
-      !mongoose.isValidObjectId(freelancerId)
+      !mongoose.Types.ObjectId.isValid(projectId) ||
+      !mongoose.Types.ObjectId.isValid(freelancerId)
     ) {
-      return res.status(400).json({
-        message: "Invalid Project ID or Freelancer ID"
-      });
+      return res.status(400).json({ message: "Invalid project or freelancer ID" });
     }
 
-    // 4. Validate amount
-    const agreementAmount = Number(amount);
-
-    if (
-      !Number.isFinite(agreementAmount) ||
-      agreementAmount <= 0
-    ) {
-      return res.status(400).json({
-        message: "Agreement amount must be greater than zero"
-      });
+    if (typeof amount !== "number" || !Number.isFinite(amount) || amount <= 0) {
+      return res.status(400).json({ message: "Amount must be a valid positive number" });
     }
 
-    // 5. Validate scope of work
     if (
       typeof scopeOfWork !== "string" ||
       scopeOfWork.trim().length < 10 ||
@@ -70,63 +49,78 @@ const createAgreement = async (req, res) => {
       });
     }
 
-    // 6. Validate deadline
+    if (
+      !Array.isArray(expectedDeliverables) ||
+      expectedDeliverables.length === 0 ||
+      expectedDeliverables.length > 50 ||
+      !expectedDeliverables.every(
+        item => typeof item === "string" &&
+          item.trim().length > 0 &&
+          item.trim().length <= 500
+      )
+    ) {
+      return res.status(400).json({
+        message: "Please provide at least one valid expected deliverable"
+      });
+    }
+
     const agreementDeadline = new Date(deadline);
 
     if (
       Number.isNaN(agreementDeadline.getTime()) ||
       agreementDeadline <= new Date()
     ) {
+      return res.status(400).json({ message: "Deadline must be a valid future date" });
+    }
+
+    if (terms !== undefined &&
+      (typeof terms !== "string" || terms.trim().length > 10000)) {
       return res.status(400).json({
-        message: "Please provide a valid future deadline"
+        message: "Terms must be a string with a maximum of 10000 characters"
       });
     }
 
-    // 7. Validate optional terms
+    const agreementCurrency = currency || "INR";
+
     if (
-      terms !== undefined &&
-      (typeof terms !== "string" || terms.length > 10000)
+      typeof agreementCurrency !== "string" ||
+      !/^[A-Za-z]{3}$/.test(agreementCurrency.trim())
     ) {
-      return res.status(400).json({
-        message: "Terms must be a string of maximum 10000 characters"
-      });
+      return res.status(400).json({ message: "Please provide a valid 3-letter currency code" });
     }
 
-    // 8. Find Project Room
     const project = await Project.findById(projectId);
 
     if (!project) {
-      return res.status(404).json({
-        message: "Project Room not found"
-      });
+      return res.status(404).json({ message: "Project not found" });
     }
 
-    // 9. Verify project ownership
     if (project.client.toString() !== req.user.id) {
       return res.status(403).json({
-        message: "Only the project owner can create agreements"
+        message: "You are not authorized to create an agreement for this project"
       });
     }
 
-    // 10. Check project status
     if (!["open", "active"].includes(project.status)) {
       return res.status(400).json({
         message: "Agreements cannot be created for this project"
       });
     }
 
-    // 11. Verify approved freelancer membership
-    const isMember = project.members.some(
-      member => member.freelancer.toString() === freelancerId
-    );
+    const isApprovedMember = project.members.some(member => {
+      const memberId = member.freelancer?._id
+        ? member.freelancer._id.toString()
+        : member.freelancer?.toString();
 
-    if (!isMember) {
+      return memberId === freelancerId;
+    });
+
+    if (!isApprovedMember) {
       return res.status(400).json({
-        message: "Freelancer is not an approved project member"
+        message: "Freelancer must be an approved project member"
       });
     }
 
-    // 12. Prevent duplicate active agreements
     const existingAgreement = await Agreement.findOne({
       project: projectId,
       freelancer: freelancerId,
@@ -139,7 +133,6 @@ const createAgreement = async (req, res) => {
       });
     }
 
-    // 13. Check total allocated project budget
     const allocatedResult = await Agreement.aggregate([
       {
         $match: {
@@ -150,29 +143,32 @@ const createAgreement = async (req, res) => {
       {
         $group: {
           _id: null,
-          total: { $sum: "$amount" }
+          totalAllocated: { $sum: "$amount" }
         }
       }
     ]);
 
-    const allocatedBudget = allocatedResult[0]?.total || 0;
+    const allocatedBudget = allocatedResult.length
+      ? allocatedResult[0].totalAllocated
+      : 0;
+
     const remainingBudget = project.budget - allocatedBudget;
 
-    if (agreementAmount > remainingBudget) {
+    if (amount > remainingBudget) {
       return res.status(400).json({
         message: "Agreement amount exceeds the remaining project budget",
         remainingBudget
       });
     }
 
-    // 14. Create agreement
     const agreement = await Agreement.create({
       project: projectId,
       client: req.user.id,
       freelancer: freelancerId,
       scopeOfWork: scopeOfWork.trim(),
-      amount: agreementAmount,
-      currency: currency || project.currency || "INR",
+      expectedDeliverables: expectedDeliverables.map(item => item.trim()),
+      amount,
+      currency: agreementCurrency.trim().toUpperCase(),
       deadline: agreementDeadline,
       terms: terms ? terms.trim() : ""
     });
@@ -183,26 +179,27 @@ const createAgreement = async (req, res) => {
     });
 
   } catch (error) {
-    console.error("CREATE AGREEMENT ERROR:", error);
-
+    console.error("Create Agreement Error:", error);
     return res.status(500).json({
-      message: "Failed to create freelancer agreement"
+      message: "Server error while creating agreement"
     });
   }
 };
 
 
-// Get agreements belonging to logged-in user
+// ==========================================
+// GET MY AGREEMENTS
+// GET /api/agreements/my-agreements
+// ==========================================
 const getMyAgreements = async (req, res) => {
   try {
-    const query =
-      req.user.role === "client"
-        ? { client: req.user.id }
-        : req.user.role === "freelancer"
-        ? { freelancer: req.user.id }
-        : null;
+    let query = {};
 
-    if (!query) {
+    if (req.user.role === "client") {
+      query.client = req.user.id;
+    } else if (req.user.role === "freelancer") {
+      query.freelancer = req.user.id;
+    } else {
       return res.status(403).json({
         message: "You are not authorized to view agreements"
       });
@@ -220,76 +217,61 @@ const getMyAgreements = async (req, res) => {
     });
 
   } catch (error) {
-    console.error("GET MY AGREEMENTS ERROR:", error);
-
+    console.error("Get My Agreements Error:", error);
     return res.status(500).json({
-      message: "Failed to fetch agreements"
+      message: "Server error while fetching agreements"
     });
   }
 };
 
 
-// Get a particular agreement by ID
+// ==========================================
+// GET AGREEMENT BY ID
+// GET /api/agreements/:id
+// ==========================================
 const getAgreementById = async (req, res) => {
   try {
     const { id } = req.params;
 
-    // 1. Validate Agreement ID
-    if (
-      !mongoose.Types.ObjectId.isValid(id) ||
-      String(new mongoose.Types.ObjectId(id)) !== id
-    ) {
-      return res.status(400).json({
-        message: "Invalid Agreement ID"
-      });
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ message: "Invalid agreement ID" });
     }
 
-    // 2. Find agreement and populate related information
     const agreement = await Agreement.findById(id)
       .populate("project", "title description status")
       .populate("client", "fullName email")
       .populate("freelancer", "fullName email");
 
     if (!agreement) {
-      return res.status(404).json({
-        message: "Agreement not found"
-      });
+      return res.status(404).json({ message: "Agreement not found" });
     }
 
-    // 3. Check whether logged-in user is the client
-    const isClient =
-      agreement.client &&
-      agreement.client._id.toString() === req.user.id;
+    const isClient = agreement.client._id.toString() === req.user.id;
+    const isFreelancer = agreement.freelancer._id.toString() === req.user.id;
 
-    // 4. Check whether logged-in user is the assigned freelancer
-    const isFreelancer =
-      agreement.freelancer &&
-      agreement.freelancer._id.toString() === req.user.id;
-
-    // 5. Only agreement participants can access it
     if (!isClient && !isFreelancer) {
       return res.status(403).json({
         message: "You are not authorized to view this agreement"
       });
     }
 
-    return res.status(200).json({
-      agreement
-    });
+    return res.status(200).json({ agreement });
 
   } catch (error) {
-    console.error("GET AGREEMENT ERROR:", error);
-
+    console.error("Get Agreement Error:", error);
     return res.status(500).json({
-      message: "Failed to fetch agreement"
+      message: "Server error while fetching agreement"
     });
   }
 };
 
 
+// ==========================================
+// RESPOND TO AGREEMENT
+// PUT /api/agreements/:id/respond
+// ==========================================
 const respondToAgreement = async (req, res) => {
   try {
-    // Only freelancers can respond
     if (req.user.role !== "freelancer") {
       return res.status(403).json({
         message: "Only freelancers can respond to agreements"
@@ -299,17 +281,10 @@ const respondToAgreement = async (req, res) => {
     const { id } = req.params;
     const { status } = req.body;
 
-    // Validate agreement ID
-    if (
-      !mongoose.Types.ObjectId.isValid(id) ||
-      String(new mongoose.Types.ObjectId(id)) !== id
-    ) {
-      return res.status(400).json({
-        message: "Invalid Agreement ID"
-      });
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ message: "Invalid agreement ID" });
     }
 
-    // Validate response status
     if (!["accepted", "rejected"].includes(status)) {
       return res.status(400).json({
         message: "Status must be accepted or rejected"
@@ -319,22 +294,18 @@ const respondToAgreement = async (req, res) => {
     const agreement = await Agreement.findById(id);
 
     if (!agreement) {
-      return res.status(404).json({
-        message: "Agreement not found"
-      });
+      return res.status(404).json({ message: "Agreement not found" });
     }
 
-    // Verify assigned freelancer
     if (agreement.freelancer.toString() !== req.user.id) {
       return res.status(403).json({
         message: "You are not authorized to respond to this agreement"
       });
     }
 
-    // Only pending agreements can receive a response
     if (agreement.status !== "pending") {
       return res.status(400).json({
-        message: "This agreement is no longer awaiting a response"
+        message: "Only pending agreements can be accepted or rejected"
       });
     }
 
@@ -353,19 +324,272 @@ const respondToAgreement = async (req, res) => {
     });
 
   } catch (error) {
-    console.error("RESPOND TO AGREEMENT ERROR:", error);
-
+    console.error("Respond to Agreement Error:", error);
     return res.status(500).json({
-      message: "Failed to respond to agreement"
+      message: "Server error while responding to agreement"
     });
   }
 };
 
 
+// ==========================================
+// REVISE AND RESEND AGREEMENT
+// PUT /api/agreements/:id/revise
+// ==========================================
+const reviseAgreement = async (req, res) => {
+  try {
+    if (req.user.role !== "client") {
+      return res.status(403).json({
+        message: "Only clients can revise agreements"
+      });
+    }
 
+    const { id } = req.params;
+
+    const {
+      scopeOfWork,
+      expectedDeliverables,
+      amount,
+      currency,
+      deadline,
+      terms
+    } = req.body;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ message: "Invalid agreement ID" });
+    }
+
+    if (
+      typeof scopeOfWork !== "string" ||
+      scopeOfWork.trim().length < 10 ||
+      scopeOfWork.trim().length > 5000
+    ) {
+      return res.status(400).json({
+        message: "Scope of work must contain 10 to 5000 characters"
+      });
+    }
+
+    if (
+      !Array.isArray(expectedDeliverables) ||
+      expectedDeliverables.length === 0 ||
+      expectedDeliverables.length > 50 ||
+      !expectedDeliverables.every(
+        item => typeof item === "string" &&
+          item.trim().length > 0 &&
+          item.trim().length <= 500
+      )
+    ) {
+      return res.status(400).json({
+        message: "Please provide at least one valid expected deliverable"
+      });
+    }
+
+    if (typeof amount !== "number" || !Number.isFinite(amount) || amount <= 0) {
+      return res.status(400).json({
+        message: "Amount must be a valid positive number"
+      });
+    }
+
+    const agreementDeadline = new Date(deadline);
+
+    if (
+      !deadline ||
+      Number.isNaN(agreementDeadline.getTime()) ||
+      agreementDeadline <= new Date()
+    ) {
+      return res.status(400).json({
+        message: "Deadline must be a valid future date"
+      });
+    }
+
+    if (terms !== undefined &&
+      (typeof terms !== "string" || terms.trim().length > 10000)) {
+      return res.status(400).json({
+        message: "Terms must be a string with a maximum of 10000 characters"
+      });
+    }
+
+    const agreementCurrency = currency || "INR";
+
+    if (
+      typeof agreementCurrency !== "string" ||
+      !/^[A-Za-z]{3}$/.test(agreementCurrency.trim())
+    ) {
+      return res.status(400).json({
+        message: "Please provide a valid 3-letter currency code"
+      });
+    }
+
+    const agreement = await Agreement.findById(id);
+
+    if (!agreement) {
+      return res.status(404).json({ message: "Agreement not found" });
+    }
+
+    if (agreement.client.toString() !== req.user.id) {
+      return res.status(403).json({
+        message: "You are not authorized to revise this agreement"
+      });
+    }
+
+    if (agreement.status !== "rejected") {
+      return res.status(400).json({
+        message: "Only rejected agreements can be revised"
+      });
+    }
+
+    const project = await Project.findById(agreement.project);
+
+    if (!project) {
+      return res.status(404).json({ message: "Project not found" });
+    }
+
+    if (!["open", "active"].includes(project.status)) {
+      return res.status(400).json({
+        message: "This project cannot accept revised agreements"
+      });
+    }
+
+    const allocatedResult = await Agreement.aggregate([
+      {
+        $match: {
+          project: agreement.project,
+          _id: { $ne: agreement._id },
+          status: { $in: ["pending", "accepted"] }
+        }
+      },
+      {
+        $group: {
+          _id: null,
+          totalAllocated: { $sum: "$amount" }
+        }
+      }
+    ]);
+
+    const allocatedBudget = allocatedResult.length
+      ? allocatedResult[0].totalAllocated
+      : 0;
+
+    const remainingBudget = project.budget - allocatedBudget;
+
+    if (amount > remainingBudget) {
+      return res.status(400).json({
+        message: "Revised amount exceeds the remaining project budget",
+        remainingBudget
+      });
+    }
+
+    agreement.revisionHistory.push({
+      revisionNumber: agreement.revisionHistory.length + 1,
+      scopeOfWork: agreement.scopeOfWork,
+      expectedDeliverables: agreement.expectedDeliverables,
+      amount: agreement.amount,
+      currency: agreement.currency,
+      deadline: agreement.deadline,
+      terms: agreement.terms,
+      revisedBy: req.user.id,
+      revisedAt: new Date()
+    });
+
+    agreement.scopeOfWork = scopeOfWork.trim();
+    agreement.expectedDeliverables = expectedDeliverables.map(item => item.trim());
+    agreement.amount = amount;
+    agreement.currency = agreementCurrency.trim().toUpperCase();
+    agreement.deadline = agreementDeadline;
+    agreement.terms = terms ? terms.trim() : "";
+    agreement.status = "pending";
+    agreement.respondedAt = null;
+
+    await agreement.save();
+
+    return res.status(200).json({
+      message: "Agreement revised and resent successfully",
+      agreement
+    });
+
+  } catch (error) {
+    console.error("Revise Agreement Error:", error);
+    return res.status(500).json({
+      message: "Server error while revising agreement"
+    });
+  }
+};
+
+
+// ==========================================
+// CANCEL AGREEMENT
+// PUT /api/agreements/:id/cancel
+// ==========================================
+const cancelAgreement = async (req, res) => {
+  try {
+    // Only clients can cancel agreements.
+    if (req.user.role !== "client") {
+      return res.status(403).json({
+        message: "Only clients can cancel agreements"
+      });
+    }
+
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        message: "Invalid agreement ID"
+      });
+    }
+
+    const agreement = await Agreement.findById(id);
+
+    if (!agreement) {
+      return res.status(404).json({
+        message: "Agreement not found"
+      });
+    }
+
+    // Verify agreement ownership.
+    if (agreement.client.toString() !== req.user.id) {
+      return res.status(403).json({
+        message: "You are not authorized to cancel this agreement"
+      });
+    }
+
+    // Only pending or rejected agreements can be cancelled.
+    if (!["pending", "rejected"].includes(agreement.status)) {
+      return res.status(400).json({
+        message: "Only pending or rejected agreements can be cancelled"
+      });
+    }
+
+    // Update status without modifying revision history.
+    agreement.status = "cancelled";
+
+    await agreement.save();
+
+    return res.status(200).json({
+      message: "Agreement cancelled successfully",
+      agreement: {
+        _id: agreement._id,
+        status: agreement.status
+      }
+    });
+
+  } catch (error) {
+    console.error("Cancel Agreement Error:", error);
+
+    return res.status(500).json({
+      message: "Server error while cancelling agreement"
+    });
+  }
+};
+
+
+// ==========================================
+// EXPORT CONTROLLERS
+// ==========================================
 module.exports = {
   createAgreement,
   getMyAgreements,
   getAgreementById,
-  respondToAgreement
+  respondToAgreement,
+  reviseAgreement,
+  cancelAgreement
 };

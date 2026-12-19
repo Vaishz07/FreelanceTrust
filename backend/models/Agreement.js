@@ -14,6 +14,11 @@ const revisionSchema = new mongoose.Schema(
       required: true
     },
 
+    expectedDeliverables: {
+      type: [String],
+      default: []
+    },
+
     amount: {
       type: Number,
       required: true
@@ -72,7 +77,7 @@ const agreementSchema = new mongoose.Schema(
       required: true
     },
 
-    // Agreement details
+    // Work responsibilities
     scopeOfWork: {
       type: String,
       required: true,
@@ -81,6 +86,26 @@ const agreementSchema = new mongoose.Schema(
       maxlength: 5000
     },
 
+    // Expected deliverables
+    expectedDeliverables: {
+      type: [String],
+      default: [],
+      validate: {
+        validator: function (value) {
+          return (
+            Array.isArray(value) &&
+            value.every(
+              item =>
+                typeof item === "string" &&
+                item.trim().length > 0
+            )
+          );
+        },
+        message: "Expected deliverables must contain valid strings"
+      }
+    },
+
+    // Individual freelancer compensation
     amount: {
       type: Number,
       required: true,
@@ -95,11 +120,13 @@ const agreementSchema = new mongoose.Schema(
       trim: true
     },
 
+    // Agreement deadline
     deadline: {
       type: Date,
       required: true
     },
 
+    // Additional conditions
     terms: {
       type: String,
       default: "",
@@ -119,7 +146,7 @@ const agreementSchema = new mongoose.Schema(
       default: "pending"
     },
 
-    // Previous versions of the agreement
+    // Previous agreement versions
     revisionHistory: {
       type: [revisionSchema],
       default: []
