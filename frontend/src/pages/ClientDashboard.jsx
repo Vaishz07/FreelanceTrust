@@ -40,6 +40,28 @@ const activities = [
   },
 ];
 
+
+function MilestonesPayments() {
+  const summaryCards = [
+    { icon: "◈", label: "Total Milestones", value: "—", tone: "purple", note: "Milestone data not connected" },
+    { icon: "✓", label: "Completed", value: "—", tone: "green", note: "Awaiting milestone API" },
+    { icon: "◷", label: "Awaiting Approval", value: "—", tone: "blue", note: "Awaiting milestone API" },
+    { icon: "₹", label: "Pending Payment", value: "—", tone: "orange", note: "Payment data not connected" },
+  ];
+  return (
+    <section className="milestones-page">
+      <div className="milestones-page-heading"><div><h1>Milestones &amp; Payments</h1><p>Track milestone progress, approvals and payment releases across your projects.</p></div></div>
+      <div className="milestones-stats-grid">
+        {summaryCards.map((card) => (<article className="milestone-stat-card" key={card.label}><div className={`milestone-stat-icon ${card.tone}`}>{card.icon}</div><div className="milestone-stat-copy"><h2>{card.value}</h2><p>{card.label}</p><small>{card.note}</small></div></article>))}
+      </div>
+      <div className="dashboard-panel milestones-list-panel">
+        <div className="panel-heading"><div><h2>Project Milestones</h2><p className="milestones-panel-subtitle">Milestones will be organized under their respective Project Rooms.</p></div></div>
+        <div className="milestones-empty-state"><div className="milestones-empty-icon">◈</div><h3>Milestone management is not connected yet</h3><p>Your Project Rooms are available, but milestone creation, approval and payment tracking require the milestone and payment backend modules. No sample payment amounts or milestone statuses are being shown as real data.</p><span className="milestones-api-note">Waiting for backend integration</span></div>
+      </div>
+    </section>
+  );
+}
+
 function ClientDashboard() {
     const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -314,6 +336,8 @@ const handleNavigation = (section) => {
   onCancel={() => setShowCreateProjectRoom(false)}
   onCreated={fetchProjects}
 />
+) : activeSection === "milestones" ? (
+  <MilestonesPayments />
 ) : (
   
   <>

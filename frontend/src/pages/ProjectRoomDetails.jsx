@@ -11,6 +11,7 @@ function ProjectRoomDetails({ projectId, onBack, onCancelled }) {
   const [actionLoading, setActionLoading] = useState("");
 
   const fetchProjectDetails = useCallback(async () => {
+    await Promise.resolve();
     setLoading(true);
     setError("");
 
@@ -43,7 +44,11 @@ function ProjectRoomDetails({ projectId, onBack, onCancelled }) {
   }, [projectId]);
 
   useEffect(() => {
-    fetchProjectDetails();
+    const timeoutId = setTimeout(() => {
+      fetchProjectDetails();
+    }, 0);
+
+    return () => clearTimeout(timeoutId);
   }, [fetchProjectDetails]);
 
   const handleRequest = async (freelancerId, status) => {

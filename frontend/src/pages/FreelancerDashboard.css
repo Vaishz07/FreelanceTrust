@@ -574,319 +574,28 @@
     gap: 10px;
   }
 }
-/* ==============================
-   FREELANCER PROJECT ROOMS
-================================ */
-
-.join-project-form {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.join-project-form input {
-  flex: 1;
-  min-width: 220px;
-  padding: 13px 15px;
-  border: 1px solid #dfe4ed;
-  border-radius: 8px;
-  outline: none;
-  font-size: 13px;
-}
-
-.join-project-form input:focus {
-  border-color: #f47a13;
-}
-
-.join-project-form button {
-  padding: 13px 20px;
-  border: none;
-  border-radius: 8px;
-  background: #f47a13;
-  color: white;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.join-project-form button:hover {
-  background: #df6908;
-}
-
-.join-project-message {
-  margin: 14px 0 0;
-  color: #23975a;
-  font-size: 12px;
-}
-
-.freelancer-room-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.freelancer-room-card {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 15px;
-  padding: 18px;
-  border: 1px solid #e9edf3;
-  border-radius: 9px;
-  background: #fff;
-}
-
-.freelancer-room-card h3 {
-  margin: 0 0 7px;
-  color: #192d55;
-  font-size: 14px;
-}
-
-.freelancer-room-card p {
-  margin: 0;
-  color: #8992a1;
-  font-size: 12px;
-}
-
-.freelancer-room-status {
-  padding: 7px 12px;
-  border-radius: 20px;
-  font-size: 11px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.freelancer-room-status.pending {
-  background: #fff2df;
-  color: #c57a15;
-}
-
-.freelancer-room-status.approved {
-  background: #e3f7eb;
-  color: #23975a;
-}
-
-.freelancer-room-status.rejected {
-  background: #ffe9e7;
-  color: #d9534f;
-}
-
-@media (max-width: 560px) {
-  .join-project-form {
-    flex-direction: column;
-  }
-
-  .join-project-form button {
-    width: 100%;
-  }
-
-  .freelancer-room-card {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-}
-
-/* =====================================
-   PROJECT ROOMS - DESIGN ENHANCEMENTS
-===================================== */
-
-.freelancer-project-rooms {
-  width: 100%;
-  animation: projectRoomFade 0.35s ease-in-out;
-}
-
-@keyframes projectRoomFade {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* Project Room Heading */
-
-.freelancer-project-rooms .freelancer-welcome {
-  margin-bottom: 30px;
-}
-
-.freelancer-project-rooms .freelancer-welcome h1 {
-  color: #192d55;
-  font-size: 27px;
-  letter-spacing: -0.5px;
-}
-
-.freelancer-project-rooms .freelancer-welcome p {
-  font-size: 13px;
-  line-height: 1.6;
-}
-
-/* Panels */
-
-.freelancer-project-rooms .freelancer-panel {
-  padding: 27px;
-  border-radius: 13px;
-  box-shadow: 0 4px 18px rgba(25, 45, 85, 0.045);
-  margin-bottom: 25px;
-  transition: box-shadow 0.25s ease;
-}
-
-.freelancer-project-rooms .freelancer-panel:hover {
-  box-shadow: 0 7px 22px rgba(25, 45, 85, 0.075);
-}
-
-.freelancer-project-rooms .freelancer-panel-heading h2 {
-  font-size: 18px;
-  color: #192d55;
-}
-
-.freelancer-project-rooms .freelancer-panel-heading p {
-  line-height: 1.6;
-}
-
-/* Invitation Code Input */
-
-.join-project-form {
-  margin-top: 22px;
-  align-items: stretch;
-}
-
-.join-project-form input {
-  min-height: 48px;
-  border: 1px solid #dfe4ed;
-  background: #fcfdff;
-  color: #192d55;
-  transition: all 0.2s ease;
-}
-
-.join-project-form input:focus {
-  background: white;
-  border-color: #f47a13;
-  box-shadow: 0 0 0 3px rgba(244, 122, 19, 0.12);
-}
-
-.join-project-form input::placeholder {
-  color: #9ba3b1;
-}
-
-.join-project-form button {
-  min-height: 48px;
-  padding: 0 24px;
-  box-shadow: 0 3px 9px rgba(244, 122, 19, 0.18);
-  transition: all 0.2s ease;
-}
-
-.join-project-form button:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 14px rgba(244, 122, 19, 0.25);
-}
-
-/* Feedback Message */
-
-.join-project-message {
-  padding: 11px 14px;
-  border-radius: 7px;
-  background: #eaf8ef;
-  border: 1px solid #ccebd7;
-  line-height: 1.5;
-}
-
-/* Project Room Cards */
-
-.freelancer-room-list {
-  gap: 14px;
-}
-
-.freelancer-room-card {
-  padding: 20px;
-  border: 1px solid #e9edf3;
-  border-radius: 11px;
-  background: #ffffff;
-  transition: all 0.22s ease;
-}
-
-.freelancer-room-card:hover {
-  border-color: #f4a15d;
-  box-shadow: 0 5px 15px rgba(25, 45, 85, 0.055);
-  transform: translateY(-2px);
-}
-
-.freelancer-room-card h3 {
-  font-size: 14px;
-  font-weight: 700;
-  margin-bottom: 8px;
-}
-
-.freelancer-room-card p {
-  font-size: 12px;
-  color: #8992a1;
-}
-
-/* Status Badges */
-
-.freelancer-room-status {
-  padding: 8px 14px;
-  font-size: 11px;
-  letter-spacing: 0.2px;
-  border-radius: 30px;
-}
-
-.freelancer-room-status.approved {
-  background: #e5f7ed;
-  color: #218653;
-}
-
-.freelancer-room-status.pending {
-  background: #fff3df;
-  color: #bd791b;
-}
-
-.freelancer-room-status.rejected {
-  background: #ffebea;
-  color: #d64d4d;
-}
-
-/* Mobile Improvements */
-
-@media (max-width: 768px) {
-  .freelancer-project-rooms .freelancer-panel {
-    padding: 20px;
-  }
-
-  .freelancer-project-rooms .freelancer-welcome h1 {
-    font-size: 23px;
-  }
-}
-
-@media (max-width: 560px) {
-  .freelancer-project-rooms .freelancer-panel {
-    padding: 17px;
-  }
-
-  .freelancer-room-card {
-    padding: 16px;
-  }
-
-  .freelancer-room-card h3 {
-    font-size: 13px;
-  }
-
-  .freelancer-room-status {
-    align-self: flex-start;
-  }
-}
-
 
 /* =========================================
-   PROJECT ROOMS - MATCH DASHBOARD DESIGN
+   FREELANCER PROJECT ROOMS
+   Uses the existing navy, orange and white theme
 ========================================= */
 
 .freelancer-project-rooms {
   width: 100%;
   max-width: 1500px;
   margin: 0 auto;
+  animation: projectRoomFade 0.3s ease;
+}
+
+@keyframes projectRoomFade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* PAGE HEADING */
@@ -899,18 +608,21 @@
   color: #192d55;
   font-size: 25px;
   font-weight: 700;
-  margin-bottom: 9px;
+  margin: 0 0 9px;
 }
 
 .freelancer-project-rooms .freelancer-welcome p {
   color: #7b8495;
   font-size: 13px;
+  line-height: 1.6;
+  margin: 0;
 }
 
-/* PANELS - SAME AS DASHBOARD */
+/* PANELS */
 
 .freelancer-project-rooms .freelancer-panel {
-  background: #fff;
+  width: 100%;
+  background: #ffffff;
   border: 1px solid #e9edf3;
   border-radius: 10px;
   padding: 24px;
@@ -919,7 +631,11 @@
 }
 
 .freelancer-project-rooms .freelancer-panel-heading {
-  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 18px;
 }
 
 .freelancer-project-rooms .freelancer-panel-heading h2 {
@@ -932,7 +648,28 @@
 .freelancer-project-rooms .freelancer-panel-heading p {
   color: #8992a1;
   font-size: 12px;
+  line-height: 1.5;
   margin: 0;
+}
+
+.room-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.room-total-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 12px;
+  border-radius: 20px;
+  background: #fff2df;
+  color: #c57a15;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 /* JOIN FORM */
@@ -941,111 +678,164 @@
   display: flex;
   align-items: center;
   gap: 12px;
+  width: 100%;
+  margin-top: 4px;
 }
 
 .join-project-form input {
   flex: 1;
-  height: 44px;
+  min-width: 0;
+  height: 46px;
   padding: 0 14px;
   border: 1px solid #e1e5ec;
   border-radius: 7px;
   background: #f8f9fc;
   color: #192d55;
+  font-family: inherit;
   font-size: 12px;
   outline: none;
-  transition: 0.2s;
+  transition: 0.2s ease;
+}
+
+.join-project-form input::placeholder {
+  color: #9ba3b1;
 }
 
 .join-project-form input:focus {
-  background: #fff;
+  background: #ffffff;
   border-color: #f47a13;
   box-shadow: 0 0 0 3px rgba(244, 122, 19, 0.1);
 }
 
+.join-project-form input:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
 .join-project-form button {
-  height: 44px;
-  padding: 0 20px;
+  height: 46px;
+  padding: 0 22px;
   border: none;
   border-radius: 7px;
   background: #f47a13;
-  color: #fff;
+  color: #ffffff;
+  font-family: inherit;
   font-size: 12px;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
-  transition: 0.2s;
+  transition: 0.2s ease;
 }
 
-.join-project-form button:hover {
+.join-project-form button:hover:not(:disabled) {
   background: #df6908;
   transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(244, 122, 19, 0.18);
 }
 
-/* FORM MESSAGE */
+.join-project-form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* JOIN REQUEST FEEDBACK */
 
 .join-project-message {
   margin: 13px 0 0;
-  padding: 11px 13px;
+  padding: 10px 13px;
   border-radius: 7px;
-  background: #fff3df;
-  color: #a96712;
   font-size: 12px;
+  line-height: 1.5;
 }
 
-/* PROJECT LIST */
+.join-project-message.success {
+  color: #23975a;
+  background: #e3f7eb;
+  border: 1px solid #c8ead5;
+}
+
+.join-project-message.error {
+  color: #d9534f;
+  background: #ffe9e7;
+  border: 1px solid #f3ceca;
+}
+
+/* PROJECT ROOM LIST */
 
 .freelancer-room-list {
   display: flex;
   flex-direction: column;
+  width: 100%;
 }
 
 .freelancer-room-card {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-  padding: 17px 12px;
-  border-bottom: 1px solid #edf0f5;
-  border-radius: 0;
-  background: #fff;
-  transition: background 0.2s;
+  gap: 13px;
+  width: 100%;
+  min-width: 0;
+  padding: 15px 10px;
+  border-top: 1px solid #edf0f5;
+  background: #ffffff;
+  transition: background 0.2s ease;
 }
 
-.freelancer-room-card:first-child {
-  border-top: 1px solid #edf0f5;
+.freelancer-room-card:last-child {
+  border-bottom: 1px solid #edf0f5;
 }
 
 .freelancer-room-card:hover {
   background: #fafbfe;
-  transform: none;
-  box-shadow: none;
-  border-color: #edf0f5;
+}
+
+.room-card-icon {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  background: #fff0df;
+  color: #f47a13;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.room-card-details {
+  flex: 1;
+  min-width: 0;
 }
 
 .freelancer-room-card h3 {
   color: #192d55;
   font-size: 13px;
   font-weight: 600;
-  margin: 0 0 6px;
+  margin: 0 0 5px;
+  overflow-wrap: anywhere;
 }
 
 .freelancer-room-card p {
   color: #8992a1;
   font-size: 11px;
+  line-height: 1.5;
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
-/* STATUS LABELS */
+/* STATUS BADGES */
 
 .freelancer-room-status {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-width: 85px;
-  padding: 7px 11px;
+  padding: 7px 12px;
   border-radius: 20px;
   font-size: 10px;
   font-weight: 600;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .freelancer-room-status.approved {
@@ -1063,6 +853,56 @@
   color: #d9534f;
 }
 
+.freelancer-room-status.unknown {
+  background: #edf0f5;
+  color: #68758c;
+}
+
+/* LOADING, EMPTY AND ERROR STATES */
+
+.freelancer-room-empty {
+  padding: 30px 15px;
+  text-align: center;
+  background: #f8f9fc;
+  border: 1px dashed #dfe4ed;
+  border-radius: 8px;
+}
+
+.freelancer-room-empty h3 {
+  color: #192d55;
+  font-size: 14px;
+  margin: 0 0 7px;
+}
+
+.freelancer-room-empty p {
+  color: #8992a1;
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.freelancer-room-empty.room-error p {
+  color: #d9534f;
+}
+
+.room-retry-button {
+  margin-top: 13px;
+  padding: 9px 15px;
+  border: none;
+  border-radius: 7px;
+  background: #f47a13;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.room-retry-button:hover {
+  background: #df6908;
+}
+
 /* RESPONSIVE */
 
 @media (max-width: 768px) {
@@ -1072,6 +912,24 @@
 }
 
 @media (max-width: 560px) {
+  .freelancer-project-rooms .freelancer-welcome h1 {
+    font-size: 22px;
+  }
+
+  .freelancer-project-rooms .freelancer-panel {
+    padding: 17px;
+  }
+
+  .freelancer-project-rooms .freelancer-panel-heading {
+    align-items: flex-start;
+  }
+
+  .room-heading-actions {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 7px;
+  }
+
   .join-project-form {
     flex-direction: column;
     align-items: stretch;
@@ -1083,8 +941,15 @@
   }
 
   .freelancer-room-card {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 10px;
+    flex-wrap: wrap;
+    padding: 14px 5px;
+  }
+
+  .room-card-details {
+    flex-basis: calc(100% - 58px);
+  }
+
+  .freelancer-room-status {
+    margin-left: 53px;
   }
 }
