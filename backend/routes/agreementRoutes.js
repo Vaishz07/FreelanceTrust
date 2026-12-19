@@ -7,7 +7,8 @@ const protect = require("../middleware/authMiddleware");
 const {
   createAgreement,
   getMyAgreements,
-  getAgreementById
+  getAgreementById,
+  respondToAgreement
 } = require("../controllers/agreementController");
 
 // Create agreement
@@ -18,5 +19,7 @@ router.get("/my-agreements", protect, getMyAgreements);
 
 // Fetch a particular agreement by ID
 router.get("/:id", protect, getAgreementById);
+
+router.put("/:id/respond", protect, respondToAgreement);
 
 module.exports = router;

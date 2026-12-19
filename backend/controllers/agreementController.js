@@ -287,8 +287,85 @@ const getAgreementById = async (req, res) => {
 };
 
 
+const respondToAgreement = async (req, res) => {
+  try {
+    // Only freelancers can respond
+    if (req.user.role !== "freelancer") {
+      return res.status(403).json({
+        message: "Only freelancers can respond to agreements"
+      });
+    }
+
+    const { id } = req.params;
+    const { status } = req.body;
+
+    // Validate agreement ID
+    if (
+      !mongoose.Types.ObjectId.isValid(id) ||
+      String(new mongoose.Types.ObjectId(id)) !== id
+    ) {
+      return res.status(400).json({
+        message: "Invalid Agreement ID"
+      });
+    }
+
+    // Validate response status
+    if (!["accepted", "rejected"].includes(status)) {
+      return res.status(400).json({
+        message: "Status must be accepted or rejected"
+      });
+    }
+
+    const agreement = await Agreement.findById(id);
+
+    if (!agreement) {
+      return res.status(404).json({
+        message: "Agreement not found"
+      });
+    }
+
+    // Verify assigned freelancer
+    if (agreement.freelancer.toString() !== req.user.id) {
+      return res.status(403).json({
+        message: "You are not authorized to respond to this agreement"
+      });
+    }
+
+    // Only pending agreements can receive a response
+    if (agreement.status !== "pending") {
+      return res.status(400).json({
+        message: "This agreement is no longer awaiting a response"
+      });
+    }
+
+    agreement.status = status;
+    agreement.respondedAt = new Date();
+
+    await agreement.save();
+
+    return res.status(200).json({
+      message: `Agreement ${status} successfully`,
+      agreement: {
+        _id: agreement._id,
+        status: agreement.status,
+        respondedAt: agreement.respondedAt
+      }
+    });
+
+  } catch (error) {
+    console.error("RESPOND TO AGREEMENT ERROR:", error);
+
+    return res.status(500).json({
+      message: "Failed to respond to agreement"
+    });
+  }
+};
+
+
+
 module.exports = {
   createAgreement,
   getMyAgreements,
-  getAgreementById
+  getAgreementById,
+  respondToAgreement
 };
